@@ -34,6 +34,14 @@ public class EtudeConfig {
         OFF, DAY, NOON, SUNSET, NIGHT, MIDNIGHT
     }
 
+    public enum HitParticleType {
+        DUST, HEART, CRIT, ENCHANTED_HIT, FLAME, NOTE, TOTEM
+    }
+
+    public enum HitSound {
+        NONE, ORB, HIT, ANVIL, BELL, PLING
+    }
+
     public enum WeatherLock {
         OFF, CLEAR, RAIN, THUNDER
     }
@@ -125,6 +133,13 @@ public class EtudeConfig {
     public boolean particlesFall = true;
     public boolean particlesSmp = true;
     public boolean particlesBiome = true;
+    public boolean particlesMobDeath = true;
+    public boolean particlesCritical = true;
+    public boolean hitParticle = false;
+    public HitParticleType hitParticleType = HitParticleType.DUST;
+    public int hitParticleCount = 8;
+    public int hitColor = 0xFF4040;
+    public HitSound hitSound = HitSound.NONE;
     public boolean discordRpc = true;
     public boolean showServer = true;
     public boolean showUsername = true;

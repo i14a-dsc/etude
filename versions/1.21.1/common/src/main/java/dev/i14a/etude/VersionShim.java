@@ -396,4 +396,49 @@ public final class VersionShim {
         Minecraft minecraft = Minecraft.getInstance();
         return minecraft.player != null && minecraft.player.isSpectator();
     }
+
+    public static void hitEffects(net.minecraft.world.entity.Entity target) {
+        EtudeConfig config = EtudeConfig.get();
+        Minecraft minecraft = Minecraft.getInstance();
+        if (!config.enabled || !config.particles || minecraft.level == null) {
+            return;
+        }
+        if (config.hitParticle) {
+            net.minecraft.core.particles.ParticleOptions particle = switch (config.hitParticleType) {
+                case DUST -> new net.minecraft.core.particles.DustParticleOptions(new org.joml.Vector3f(
+                        ((config.hitColor >> 16) & 0xFF) / 255.0f,
+                        ((config.hitColor >> 8) & 0xFF) / 255.0f,
+                        (config.hitColor & 0xFF) / 255.0f), 1.0f);
+                case HEART -> net.minecraft.core.particles.ParticleTypes.HEART;
+                case CRIT -> net.minecraft.core.particles.ParticleTypes.CRIT;
+                case ENCHANTED_HIT -> net.minecraft.core.particles.ParticleTypes.ENCHANTED_HIT;
+                case FLAME -> net.minecraft.core.particles.ParticleTypes.FLAME;
+                case NOTE -> net.minecraft.core.particles.ParticleTypes.NOTE;
+                case TOTEM -> net.minecraft.core.particles.ParticleTypes.TOTEM_OF_UNDYING;
+            };
+            java.util.Random random = new java.util.Random();
+            for (int i = 0; i < config.hitParticleCount; i++) {
+                minecraft.level.addParticle(particle,
+                        target.getX() + (random.nextDouble() - 0.5) * target.getBbWidth(),
+                        target.getY() + random.nextDouble() * target.getBbHeight(),
+                        target.getZ() + (random.nextDouble() - 0.5) * target.getBbWidth(),
+                        (random.nextDouble() - 0.5) * 0.2, random.nextDouble() * 0.2,
+                        (random.nextDouble() - 0.5) * 0.2);
+            }
+        }
+        String soundId = switch (config.hitSound) {
+            case ORB -> "entity.experience_orb.pickup";
+            case HIT -> "entity.player.attack.strong";
+            case ANVIL -> "block.anvil.land";
+            case BELL -> "block.bell.use";
+            case PLING -> "block.note_block.pling";
+            case NONE -> null;
+        };
+        if (soundId != null) {
+            var sound = net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT
+                    .getOptional(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("minecraft", soundId));
+            sound.ifPresent(event -> minecraft.getSoundManager().play(
+                    net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(event, 1.0f)));
+        }
+    }
 }

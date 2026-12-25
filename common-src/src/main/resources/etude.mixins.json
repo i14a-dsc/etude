@@ -11,7 +11,8 @@
     "OverlayMixin",
     "VisualMixin",
     "FireMixin",
-    "ParticleMixin"
+    "ParticleMixin",
+    "AttackMixin"
   ],
   "injectors": {
     "defaultRequire": 1

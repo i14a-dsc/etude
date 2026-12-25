@@ -137,7 +137,23 @@ public final class EtudeGui {
                         new Setting.Toggle("Fall / Splash", () -> config.particlesFall,
                                 v -> config.particlesFall = v),
                         new Setting.Toggle("SMP", () -> config.particlesSmp, v -> config.particlesSmp = v),
-                        new Setting.Toggle("Biome", () -> config.particlesBiome, v -> config.particlesBiome = v))));
+                        new Setting.Toggle("Biome", () -> config.particlesBiome, v -> config.particlesBiome = v),
+                        new Setting.Toggle("Mob Death", () -> config.particlesMobDeath,
+                                v -> config.particlesMobDeath = v),
+                        new Setting.Toggle("Critical", () -> config.particlesCritical,
+                                v -> config.particlesCritical = v),
+                        new Setting.Toggle("Hit Particle", () -> config.hitParticle, v -> config.hitParticle = v),
+                        new Setting.Cycle("Hit Texture", () -> config.hitParticleType.name(), () -> {
+                            EtudeConfig.HitParticleType[] values = EtudeConfig.HitParticleType.values();
+                            config.hitParticleType = values[(config.hitParticleType.ordinal() + 1) % values.length];
+                        }),
+                        new Setting.Slider("Hit Count", 1, 30,
+                                () -> config.hitParticleCount, v -> config.hitParticleCount = v),
+                        new Setting.Color("Hit Color", () -> config.hitColor, v -> config.hitColor = v),
+                        new Setting.Cycle("Hit Sound", () -> config.hitSound.name(), () -> {
+                            EtudeConfig.HitSound[] values = EtudeConfig.HitSound.values();
+                            config.hitSound = values[(config.hitSound.ordinal() + 1) % values.length];
+                        }))));
         cards.add(new ModuleCard("Discord RPC", "Other", () -> config.discordRpc, v -> config.discordRpc = v, List.of(
                 new Setting.Toggle("Show Server", () -> config.showServer, v -> config.showServer = v),
                 new Setting.Toggle("Show Username", () -> config.showUsername, v -> config.showUsername = v),

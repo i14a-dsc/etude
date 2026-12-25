@@ -7,7 +7,7 @@ public final class Particles {
             "totem_of_undying", "explosion", "explosion_emitter", "block", "block_marker",
             "sonic_boom", "flash", "gust", "gust_emitter_large", "gust_emitter_small");
     private static final Set<String> SWORD = Set.of(
-            "enchanted_hit", "crit", "sweep_attack", "damage_indicator");
+            "enchanted_hit", "sweep_attack", "damage_indicator");
     private static final Set<String> FALL = Set.of(
             "dripping_dripstone_lava", "dripping_dripstone_water", "falling_dripstone_lava",
             "falling_dripstone_water", "splash", "fishing", "lava", "dripping_lava",
@@ -26,6 +26,9 @@ public final class Particles {
             "sculk_charge", "sculk_charge_pop", "shriek", "snowflake", "mycelium",
             "dust_plume", "spore_blossom_air");
 
+    private static final Set<String> MOB_DEATH = Set.of("cloud", "poof");
+    private static final Set<String> CRITICAL = Set.of("crit");
+
     private Particles() {
     }
 
@@ -38,6 +41,8 @@ public final class Particles {
                 || (config.particlesSword && SWORD.contains(id))
                 || (config.particlesFall && FALL.contains(id))
                 || (config.particlesSmp && SMP.contains(id))
-                || (config.particlesBiome && BIOME.contains(id));
+                || (config.particlesBiome && BIOME.contains(id))
+                || (config.particlesMobDeath && MOB_DEATH.contains(id))
+                || (config.particlesCritical && CRITICAL.contains(id));
     }
 }
