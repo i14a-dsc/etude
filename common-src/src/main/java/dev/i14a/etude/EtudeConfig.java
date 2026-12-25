@@ -150,6 +150,16 @@ public class EtudeConfig {
         instance.save();
     }
 
+    public static void deleteProfile(String name) {
+        get();
+        if (name == null || name.equals(activeProfile) || profiles.size() < 2) {
+            return;
+        }
+        if (profiles.remove(name) != null) {
+            instance.save();
+        }
+    }
+
     private static EtudeConfig load() {
         Path profilesFile = profilesPath();
         if (Files.exists(profilesFile)) {

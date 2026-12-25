@@ -33,6 +33,7 @@ public final class EtudeGui {
     }
 
     private int selected;
+    private int tab;
     private Setting.Slider dragging;
     private int dragX;
     private int dragWidth;
@@ -115,6 +116,22 @@ public final class EtudeGui {
         return new ModuleCard(name, () -> module.enabled, v -> module.enabled = v, settings);
     }
 
+    private List<Setting> generalSettings(EtudeConfig config) {
+        return List.of(
+                new Setting.Toggle("Enabled", () -> config.enabled, v -> config.enabled = v),
+                new Setting.Toggle("Background", () -> config.background, v -> config.background = v),
+                new Setting.Slider("Background Opacity %", 0, 100,
+                        () -> config.backgroundOpacity, v -> config.backgroundOpacity = v),
+                colorCycle("Text Color", () -> config.textColor, v -> config.textColor = v),
+                new Setting.Toggle("Text Shadow", () -> config.textShadow, v -> config.textShadow = v),
+                new Setting.Toggle("Check Updates", () -> config.checkUpdates, v -> config.checkUpdates = v),
+                new Setting.Cycle("Update Channel", () -> config.updateChannel.name(), () -> {
+                    EtudeConfig.UpdateChannel[] values = EtudeConfig.UpdateChannel.values();
+                    config.updateChannel = values[(config.updateChannel.ordinal() + 1) % values.length];
+                }),
+                new Setting.Cycle("Profile", EtudeConfig::activeProfile, EtudeConfig::cycleProfile));
+    }
+
     private record Layout(int panelX, int panelY, int panelW, int panelH, int gridX, int gridY,
                           int cardW, int cardH, int settingsX, int settingsW) {
     }
@@ -125,9 +142,9 @@ public final class EtudeGui {
         int panelX = (canvas.width() - panelW) / 2;
         int panelY = (canvas.height() - panelH) / 2;
         int settingsW = 170;
-        int gridW = panelW - settingsW - 24;
+        int gridW = panelW - settingsW - 44;
         int cardW = (gridW - 8) / 2;
-        return new Layout(panelX, panelY, panelW, panelH, panelX + 12, panelY + 40,
+        return new Layout(panelX, panelY, panelW, panelH, panelX + 12, panelY + 62,
                 cardW, 34, panelX + panelW - settingsW - 12, settingsW);
     }
 
@@ -154,6 +171,51 @@ public final class EtudeGui {
         canvas.text(cloth, clothX, layout.panelY + 14,
                 hover(mouseX, mouseY, clothX, layout.panelY + 10, canvas.textWidth(cloth), 14) ? TEXT : MUTED, false);
 
+        String[] tabs = {"Modules", "General", "Profiles"};
+        int tabX = layout.panelX + 12;
+        for (int i = 0; i < tabs.length; i++) {
+            int tabW = canvas.textWidth(tabs[i]) + 20;
+            boolean active = tab == i;
+            canvas.fill(tabX, layout.panelY + 34, tabW, 18, active ? PANEL_HOVER : BG);
+            canvas.fill(tabX, layout.panelY + 34, tabW, 1, active ? ACCENT : BORDER);
+            canvas.text(tabs[i], tabX + 10, layout.panelY + 39, active ? TEXT : MUTED, false);
+            tabX += tabW + 8;
+        }
+        if (tab == 2) {
+            int sx = layout.gridX;
+            int sw = layout.panelW - 24;
+            canvas.fill(sx, layout.gridY, sw, layout.panelH - 74, BG);
+            canvas.text("Profiles", sx + 10, layout.gridY + 8, TEXT, false);
+            int rowY = layout.gridY + 28;
+            for (String name : EtudeConfig.profileNames()) {
+                boolean active = name.equals(EtudeConfig.activeProfile());
+                boolean hovered = hover(mouseX, mouseY, sx + 6, rowY - 3, sw - 12, 18);
+                if (hovered || active) {
+                    canvas.fill(sx + 6, rowY - 3, sw - 12, 18, PANEL_HOVER);
+                }
+                canvas.text(name, sx + 12, rowY + 1, active ? TEXT : MUTED, false);
+                if (active) {
+                    String label = "ACTIVE";
+                    canvas.text(label, sx + sw - 12 - canvas.textWidth(label), rowY + 1, TEXT, false);
+                } else {
+                    String label = "Delete";
+                    canvas.text(label, sx + sw - 12 - canvas.textWidth(label), rowY + 1,
+                            hover(mouseX, mouseY, sx + sw - 60, rowY - 3, 54, 18) ? 0xFFFF6060 : MUTED, false);
+                }
+                rowY += 22;
+            }
+            canvas.text("+ New Profile", sx + 12, rowY + 4,
+                    hover(mouseX, mouseY, sx + 6, rowY, 120, 16) ? TEXT : MUTED, false);
+            return;
+        }
+        if (tab == 1) {
+            int sx = layout.gridX;
+            int sw = layout.panelW - 24;
+            canvas.fill(sx, layout.gridY, sw, layout.panelH - 74, BG);
+            canvas.text("General", sx + 10, layout.gridY + 8, TEXT, false);
+            renderSettings(canvas, generalSettings(config), sx, layout.gridY + 28, sw);
+            return;
+        }
         for (int i = 0; i < cards.size(); i++) {
             ModuleCard card = cards.get(i);
             int x = layout.gridX + (i % 2) * (layout.cardW + 8);
@@ -173,13 +235,19 @@ public final class EtudeGui {
         ModuleCard current = cards.get(Math.min(selected, cards.size() - 1));
         int sx = layout.settingsX;
         int sy = layout.gridY;
-        canvas.fill(sx, sy, layout.settingsW, layout.panelH - 52, BG);
+        canvas.fill(sx, sy, layout.settingsW, layout.panelH - 74, BG);
         canvas.text(current.name, sx + 10, sy + 8, TEXT, false);
-        int rowY = sy + 28;
-        for (Setting setting : current.settings) {
+        renderSettings(canvas, current.settings, sx, sy + 28, layout.settingsW);
+        String hint = "Right-click a card to toggle";
+        canvas.text(hint, layout.panelX + 12, layout.panelY + layout.panelH - 16, MUTED, false);
+    }
+
+    private void renderSettings(Canvas canvas, List<Setting> settings, int sx, int startY, int settingsW) {
+        int rowY = startY;
+        for (Setting setting : settings) {
             if (setting instanceof Setting.Toggle toggle) {
                 canvas.text(toggle.label, sx + 10, rowY + 2, MUTED, false);
-                int toggleX = sx + layout.settingsW - 32;
+                int toggleX = sx + settingsW - 32;
                 canvas.fill(toggleX, rowY, 22, 12, toggle.get.getAsBoolean() ? ACCENT : OFF);
                 int knobX = toggle.get.getAsBoolean() ? toggleX + 12 : toggleX + 2;
                 canvas.fill(knobX, rowY + 2, 8, 8, toggle.get.getAsBoolean() ? BG : TEXT);
@@ -187,7 +255,7 @@ public final class EtudeGui {
             } else if (setting instanceof Setting.Slider slider) {
                 canvas.text(slider.label + ": " + slider.get.getAsInt(), sx + 10, rowY, MUTED, false);
                 int barX = sx + 10;
-                int barW = layout.settingsW - 20;
+                int barW = settingsW - 20;
                 canvas.fill(barX, rowY + 12, barW, 3, OFF);
                 float fraction = (slider.get.getAsInt() - slider.min) / (float) (slider.max - slider.min);
                 canvas.fill(barX, rowY + 12, Math.round(barW * fraction), 3, ACCENT);
@@ -196,12 +264,10 @@ public final class EtudeGui {
             } else if (setting instanceof Setting.Cycle cycle) {
                 canvas.text(cycle.label, sx + 10, rowY + 2, MUTED, false);
                 String value = cycle.get.get();
-                canvas.text(value, sx + layout.settingsW - 10 - canvas.textWidth(value), rowY + 2, TEXT, false);
+                canvas.text(value, sx + settingsW - 10 - canvas.textWidth(value), rowY + 2, TEXT, false);
                 rowY += 20;
             }
         }
-        String hint = "Right-click a card to toggle";
-        canvas.text(hint, layout.panelX + 12, layout.panelY + layout.panelH - 16, MUTED, false);
     }
 
     public boolean click(Canvas canvas, double mouseX, double mouseY, int button) {
@@ -215,6 +281,46 @@ public final class EtudeGui {
             config.save();
             openCloth.run();
             return true;
+        }
+        String[] tabs = {"Modules", "General", "Profiles"};
+        int tabX = layout.panelX + 12;
+        for (int i = 0; i < tabs.length; i++) {
+            int tabW = canvas.textWidth(tabs[i]) + 20;
+            if (hover((int) mouseX, (int) mouseY, tabX, layout.panelY + 34, tabW, 18)) {
+                tab = i;
+                return true;
+            }
+            tabX += tabW + 8;
+        }
+        if (tab == 2) {
+            int sx = layout.gridX;
+            int sw = layout.panelW - 24;
+            int rowY = layout.gridY + 28;
+            for (String name : EtudeConfig.profileNames()) {
+                if (hover((int) mouseX, (int) mouseY, sx + 6, rowY - 3, sw - 12, 18)) {
+                    if (!name.equals(EtudeConfig.activeProfile())
+                            && hover((int) mouseX, (int) mouseY, sx + sw - 60, rowY - 3, 54, 18)) {
+                        EtudeConfig.deleteProfile(name);
+                    } else {
+                        EtudeConfig.switchProfile(name);
+                    }
+                    return true;
+                }
+                rowY += 22;
+            }
+            if (hover((int) mouseX, (int) mouseY, sx + 6, rowY, 120, 16)) {
+                int n = 2;
+                while (EtudeConfig.profileNames().contains("Profile " + n)) {
+                    n++;
+                }
+                EtudeConfig.createProfile("Profile " + n);
+                return true;
+            }
+            return false;
+        }
+        if (tab == 1) {
+            return clickSettings(config, generalSettings(config), layout.gridX,
+                    layout.gridY + 28, layout.panelW - 24, mouseX, mouseY);
         }
         for (int i = 0; i < cards.size(); i++) {
             int x = layout.gridX + (i % 2) * (layout.cardW + 8);
@@ -230,11 +336,16 @@ public final class EtudeGui {
             }
         }
         ModuleCard current = cards.get(Math.min(selected, cards.size() - 1));
-        int sx = layout.settingsX;
-        int rowY = layout.gridY + 28;
-        for (Setting setting : current.settings) {
+        return clickSettings(config, current.settings, layout.settingsX,
+                layout.gridY + 28, layout.settingsW, mouseX, mouseY);
+    }
+
+    private boolean clickSettings(EtudeConfig config, List<Setting> settings, int sx, int startY,
+                                  int settingsW, double mouseX, double mouseY) {
+        int rowY = startY;
+        for (Setting setting : settings) {
             if (setting instanceof Setting.Toggle toggle) {
-                if (hover((int) mouseX, (int) mouseY, sx, rowY - 2, layout.settingsW, 16)) {
+                if (hover((int) mouseX, (int) mouseY, sx, rowY - 2, settingsW, 16)) {
                     toggle.set.accept(!toggle.get.getAsBoolean());
                     config.save();
                     return true;
@@ -242,7 +353,7 @@ public final class EtudeGui {
                 rowY += 20;
             } else if (setting instanceof Setting.Slider slider) {
                 int barX = sx + 10;
-                int barW = layout.settingsW - 20;
+                int barW = settingsW - 20;
                 if (hover((int) mouseX, (int) mouseY, barX, rowY + 6, barW, 14)) {
                     dragging = slider;
                     dragX = barX;
@@ -252,7 +363,7 @@ public final class EtudeGui {
                 }
                 rowY += 26;
             } else if (setting instanceof Setting.Cycle cycle) {
-                if (hover((int) mouseX, (int) mouseY, sx, rowY - 2, layout.settingsW, 16)) {
+                if (hover((int) mouseX, (int) mouseY, sx, rowY - 2, settingsW, 16)) {
                     cycle.next.run();
                     config.save();
                     return true;
