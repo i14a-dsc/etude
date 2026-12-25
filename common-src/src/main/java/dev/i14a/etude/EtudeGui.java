@@ -63,6 +63,18 @@ public final class EtudeGui {
                     config.fullbrightMode = values[(config.fullbrightMode.ordinal() + 1) % values.length];
                 }))));
         cards.add(new ModuleCard("Scroll Lock", () -> config.scrollLock, v -> config.scrollLock = v, List.of()));
+        cards.add(new ModuleCard("Block Outline", () -> config.blockOutline, v -> config.blockOutline = v, List.of(
+                new Setting.Cycle("Mode", () -> config.outlineMode.name(), () -> {
+                    EtudeConfig.OutlineMode[] values = EtudeConfig.OutlineMode.values();
+                    config.outlineMode = values[(config.outlineMode.ordinal() + 1) % values.length];
+                }),
+                colorCycle("Outline Color", () -> config.outlineColor, v -> config.outlineColor = v),
+                new Setting.Slider("Outline Opacity %", 0, 100,
+                        () -> config.outlineOpacity, v -> config.outlineOpacity = v),
+                colorCycle("Overlay Color", () -> config.overlayColor, v -> config.overlayColor = v),
+                new Setting.Slider("Overlay Opacity %", 0, 100,
+                        () -> config.overlayOpacity, v -> config.overlayOpacity = v),
+                new Setting.Toggle("RGB", () -> config.outlineRgb, v -> config.outlineRgb = v))));
         cards.add(new ModuleCard("Discord RPC", () -> config.discordRpc, v -> config.discordRpc = v, List.of(
                 new Setting.Toggle("Show Server", () -> config.showServer, v -> config.showServer = v),
                 new Setting.Toggle("Show Username", () -> config.showUsername, v -> config.showUsername = v))));

@@ -26,6 +26,10 @@ public class EtudeConfig {
         BRIGHTNESS, NIGHT_VISION
     }
 
+    public enum OutlineMode {
+        BEDROCK, CUSTOM
+    }
+
     public enum UpdateChannel {
         AUTO, INDEV, BETA, RELEASE
     }
@@ -76,6 +80,13 @@ public class EtudeConfig {
     public boolean fullbright = false;
     public FullbrightMode fullbrightMode = FullbrightMode.BRIGHTNESS;
     public boolean scrollLock = false;
+    public boolean blockOutline = false;
+    public OutlineMode outlineMode = OutlineMode.BEDROCK;
+    public int outlineColor = 0xFFFFFF;
+    public int outlineOpacity = 100;
+    public int overlayColor = 0xFFFFFF;
+    public int overlayOpacity = 35;
+    public boolean outlineRgb = false;
     public boolean discordRpc = true;
     public boolean showServer = true;
     public boolean showUsername = true;

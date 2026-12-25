@@ -365,4 +365,7 @@ public final class VersionShim {
             default -> "Unknown Dimension";
         };
     }
+
+    public static void renderBlockOutline() {
+    }
 }

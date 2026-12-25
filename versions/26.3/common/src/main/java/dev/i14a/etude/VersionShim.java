@@ -365,4 +365,33 @@ public final class VersionShim {
             default -> "Unknown Dimension";
         };
     }
+
+    public static void renderBlockOutline() {
+        EtudeConfig config = EtudeConfig.get();
+        Minecraft minecraft = Minecraft.getInstance();
+        if (!config.enabled || !config.blockOutline || minecraft.player == null
+                || !(minecraft.hitResult instanceof net.minecraft.world.phys.BlockHitResult hit)
+                || hit.getType() != net.minecraft.world.phys.HitResult.Type.BLOCK) {
+            return;
+        }
+        int stroke;
+        int fill;
+        if (config.outlineMode == EtudeConfig.OutlineMode.BEDROCK) {
+            stroke = 0xFFFFFFFF;
+            fill = 0x59FFFFFF;
+        } else {
+            int outline = config.outlineRgb ? rgbColor() : config.outlineColor;
+            int overlay = config.outlineRgb ? rgbColor() : config.overlayColor;
+            stroke = (config.outlineOpacity * 255 / 100 << 24) | (outline & 0xFFFFFF);
+            fill = (config.overlayOpacity * 255 / 100 << 24) | (overlay & 0xFFFFFF);
+        }
+        var box = new net.minecraft.world.phys.AABB(hit.getBlockPos()).inflate(0.002);
+        net.minecraft.gizmos.Gizmos.cuboid(box,
+                net.minecraft.gizmos.GizmoStyle.strokeAndFill(stroke, 2.0f, fill)).persistForMillis(60);
+    }
+
+    private static int rgbColor() {
+        float hue = (System.currentTimeMillis() % 4000) / 4000.0f;
+        return java.awt.Color.HSBtoRGB(hue, 0.85f, 1.0f) & 0xFFFFFF;
+    }
 }

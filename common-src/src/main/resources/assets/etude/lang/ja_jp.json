@@ -52,5 +52,12 @@
   "etude.config.module.server_stats": "サーバー統計",
   "etude.config.discord_rpc": "Discord RPC",
   "etude.config.show_server": "サーバーを表示",
-  "etude.config.show_username": "ユーザー名を表示"
+  "etude.config.show_username": "ユーザー名を表示",
+  "etude.config.block_outline": "ブロックアウトライン",
+  "etude.config.outline_mode": "アウトライン モード",
+  "etude.config.outline_color": "枠の色",
+  "etude.config.outline_opacity": "枠の不透明度 %",
+  "etude.config.overlay_color": "オーバーレイの色",
+  "etude.config.overlay_opacity": "オーバーレイの不透明度 %",
+  "etude.config.outline_rgb": "アウトライン RGB"
 }

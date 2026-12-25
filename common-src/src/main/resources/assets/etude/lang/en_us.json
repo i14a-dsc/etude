@@ -52,5 +52,12 @@
   "etude.config.module.server_stats": "Server Stats",
   "etude.config.discord_rpc": "Discord RPC",
   "etude.config.show_server": "Show Server",
-  "etude.config.show_username": "Show Username"
+  "etude.config.show_username": "Show Username",
+  "etude.config.block_outline": "Block Outline",
+  "etude.config.outline_mode": "Outline Mode",
+  "etude.config.outline_color": "Outline Color",
+  "etude.config.outline_opacity": "Outline Opacity %",
+  "etude.config.overlay_color": "Overlay Color",
+  "etude.config.overlay_opacity": "Overlay Opacity %",
+  "etude.config.outline_rgb": "Outline RGB"
 }

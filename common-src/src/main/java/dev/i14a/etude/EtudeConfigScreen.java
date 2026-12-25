@@ -41,6 +41,37 @@ public final class EtudeConfigScreen {
                 .setDefaultValue(defaults.scrollLock)
                 .setSaveConsumer(value -> config.scrollLock = value)
                 .build());
+        general.addEntry(entries.startBooleanToggle(Component.translatable("etude.config.block_outline"), config.blockOutline)
+                .setDefaultValue(defaults.blockOutline)
+                .setSaveConsumer(value -> config.blockOutline = value)
+                .build());
+        general.addEntry(entries.startEnumSelector(Component.translatable("etude.config.outline_mode"),
+                        EtudeConfig.OutlineMode.class, config.outlineMode)
+                .setDefaultValue(defaults.outlineMode)
+                .setSaveConsumer(value -> config.outlineMode = value)
+                .build());
+        general.addEntry(entries.startColorField(Component.translatable("etude.config.outline_color"), config.outlineColor)
+                .setDefaultValue(defaults.outlineColor)
+                .setSaveConsumer(value -> config.outlineColor = value)
+                .build());
+        general.addEntry(entries.startIntSlider(Component.translatable("etude.config.outline_opacity"),
+                        config.outlineOpacity, 0, 100)
+                .setDefaultValue(defaults.outlineOpacity)
+                .setSaveConsumer(value -> config.outlineOpacity = value)
+                .build());
+        general.addEntry(entries.startColorField(Component.translatable("etude.config.overlay_color"), config.overlayColor)
+                .setDefaultValue(defaults.overlayColor)
+                .setSaveConsumer(value -> config.overlayColor = value)
+                .build());
+        general.addEntry(entries.startIntSlider(Component.translatable("etude.config.overlay_opacity"),
+                        config.overlayOpacity, 0, 100)
+                .setDefaultValue(defaults.overlayOpacity)
+                .setSaveConsumer(value -> config.overlayOpacity = value)
+                .build());
+        general.addEntry(entries.startBooleanToggle(Component.translatable("etude.config.outline_rgb"), config.outlineRgb)
+                .setDefaultValue(defaults.outlineRgb)
+                .setSaveConsumer(value -> config.outlineRgb = value)
+                .build());
         general.addEntry(entries.startBooleanToggle(Component.translatable("etude.config.discord_rpc"), config.discordRpc)
                 .setDefaultValue(defaults.discordRpc)
                 .setSaveConsumer(value -> config.discordRpc = value)
