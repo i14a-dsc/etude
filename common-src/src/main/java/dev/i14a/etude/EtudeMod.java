@@ -9,7 +9,7 @@ import org.slf4j.LoggerFactory;
 
 public final class EtudeMod {
     public static final String MOD_ID = "etude";
-    public static final String VERSION = "1.1.1";
+    public static final String VERSION = "1.1.2";
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
     private static KeyMapping openConfigKey;
@@ -29,12 +29,7 @@ public final class EtudeMod {
         KeyMappingRegistry.register(openConfigKey);
         KeyMappingRegistry.register(toggleKey);
         KeyMappingRegistry.register(fullbrightKey);
-        for (KeyMapping mapping : new KeyMapping[]{openConfigKey, toggleKey, fullbrightKey}) {
-            if (mapping.saveString().endsWith(".-1")) {
-                mapping.setKey(com.mojang.blaze3d.platform.InputConstants.UNKNOWN);
-            }
-        }
-        KeyMapping.resetMapping();
+        healKeyMappings();
         VersionShim.registerHud(new EtudeHud());
         ClientTickEvent.CLIENT_POST.register(EtudeMod::tick);
         UpdateChecker.checkAsync();
@@ -55,7 +50,21 @@ public final class EtudeMod {
         }
     }
 
+    private static void healKeyMappings() {
+        boolean healed = false;
+        for (KeyMapping mapping : new KeyMapping[]{openConfigKey, toggleKey, fullbrightKey}) {
+            if (mapping != null && mapping.saveString().endsWith(".-1")) {
+                mapping.setKey(com.mojang.blaze3d.platform.InputConstants.UNKNOWN);
+                healed = true;
+            }
+        }
+        if (healed) {
+            KeyMapping.resetMapping();
+        }
+    }
+
     private static void tick(Minecraft minecraft) {
+        healKeyMappings();
         while (openConfigKey.consumeClick()) {
             VersionShim.setScreen(EtudeConfigScreen.create(VersionShim.currentScreen()));
         }
