@@ -44,10 +44,13 @@ public final class EtudeHud {
             }
         }
         int outline = 0xFF000000;
-        canvas.fill(centerX - gap - size - 1, centerY - offset - 1, size + 2, thickness + 2, outline);
-        canvas.fill(centerX + gap - 1, centerY - offset - 1, size + 2, thickness + 2, outline);
-        canvas.fill(centerX - offset - 1, centerY - gap - size - 1, thickness + 2, size + 2, outline);
-        canvas.fill(centerX - offset - 1, centerY + gap - 1, thickness + 2, size + 2, outline);
+        int ow = Math.max(0, config.crosshairOutline);
+        if (ow > 0) {
+            canvas.fill(centerX - gap - size - ow, centerY - offset - ow, size + ow * 2, thickness + ow * 2, outline);
+            canvas.fill(centerX + gap - ow, centerY - offset - ow, size + ow * 2, thickness + ow * 2, outline);
+            canvas.fill(centerX - offset - ow, centerY - gap - size - ow, thickness + ow * 2, size + ow * 2, outline);
+            canvas.fill(centerX - offset - ow, centerY + gap - ow, thickness + ow * 2, size + ow * 2, outline);
+        }
         canvas.fill(centerX - gap - size, centerY - offset, size, thickness, color);
         canvas.fill(centerX + gap, centerY - offset, size, thickness, color);
         canvas.fill(centerX - offset, centerY - gap - size, thickness, size, color);

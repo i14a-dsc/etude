@@ -33,6 +33,9 @@ public final class EtudeGui {
 
         record Cycle(String label, java.util.function.Supplier<String> get, Runnable next) implements Setting {
         }
+
+        record Color(String label, IntSupplier get, java.util.function.IntConsumer set) implements Setting {
+        }
     }
 
     private String selectedName = EtudeConfig.get().lastModule;
@@ -41,6 +44,15 @@ public final class EtudeGui {
     private int scroll;
     private String search = "";
     private boolean searchFocused;
+    private Setting.Color picker;
+    private float pickerHue;
+    private float pickerSat;
+    private float pickerVal;
+    private String hexInput = "";
+    private boolean hexFocused;
+    private int pickerDrag;
+    private Setting.Slider editingSlider;
+    private String editText = "";
     private Setting.Slider dragging;
     private int dragX;
     private int dragWidth;
@@ -75,10 +87,10 @@ public final class EtudeGui {
                     EtudeConfig.OutlineMode[] values = EtudeConfig.OutlineMode.values();
                     config.outlineMode = values[(config.outlineMode.ordinal() + 1) % values.length];
                 }),
-                colorCycle("Outline Color", () -> config.outlineColor, v -> config.outlineColor = v),
+                new Setting.Color("Outline Color", () -> config.outlineColor, v -> config.outlineColor = v),
                 new Setting.Slider("Outline Opacity %", 0, 100,
                         () -> config.outlineOpacity, v -> config.outlineOpacity = v),
-                colorCycle("Overlay Color", () -> config.overlayColor, v -> config.overlayColor = v),
+                new Setting.Color("Overlay Color", () -> config.overlayColor, v -> config.overlayColor = v),
                 new Setting.Slider("Overlay Opacity %", 0, 100,
                         () -> config.overlayOpacity, v -> config.overlayOpacity = v),
                 new Setting.Toggle("RGB", () -> config.outlineRgb, v -> config.outlineRgb = v))));
@@ -120,15 +132,17 @@ public final class EtudeGui {
                 new Setting.Slider("Gap", 0, 10, () -> config.crosshairGap, v -> config.crosshairGap = v),
                 new Setting.Slider("Thickness", 1, 5, () -> config.crosshairThickness,
                         v -> config.crosshairThickness = v),
+                new Setting.Slider("Outline", 0, 3, () -> config.crosshairOutline,
+                        v -> config.crosshairOutline = v),
                 new Setting.Toggle("Focus Color", () -> config.crosshairFocusColor,
                         v -> config.crosshairFocusColor = v),
                 new Setting.Cycle("Mode", () -> config.crosshairMode.name(), () -> {
                     EtudeConfig.CrosshairMode[] values = EtudeConfig.CrosshairMode.values();
                     config.crosshairMode = values[(config.crosshairMode.ordinal() + 1) % values.length];
                 }),
-                colorCycle("Color", () -> config.crosshairColor, v -> config.crosshairColor = v),
-                colorCycle("Enemy Color", () -> config.crosshairEnemyColor, v -> config.crosshairEnemyColor = v),
-                colorCycle("Neutral Color", () -> config.crosshairNeutralColor,
+                new Setting.Color("Color", () -> config.crosshairColor, v -> config.crosshairColor = v),
+                new Setting.Color("Enemy Color", () -> config.crosshairEnemyColor, v -> config.crosshairEnemyColor = v),
+                new Setting.Color("Neutral Color", () -> config.crosshairNeutralColor,
                         v -> config.crosshairNeutralColor = v))));
         cards.add(new ModuleCard("Logo", "Visual", () -> config.logoStyle != EtudeConfig.LogoStyle.DISABLED,
                 v -> config.logoStyle = v ? EtudeConfig.LogoStyle.DEFAULT : EtudeConfig.LogoStyle.DISABLED,
@@ -137,23 +151,6 @@ public final class EtudeGui {
                     config.logoStyle = values[(config.logoStyle.ordinal() + 1) % values.length];
                 }))));
         return cards;
-    }
-
-    private static final int[] COLOR_PRESETS = {
-            0xFFFFFF, 0xFF4040, 0xFFD040, 0x40FF60, 0x40C8FF, 0xFF40D0, 0x000000};
-
-    private Setting.Cycle colorCycle(String label, IntSupplier get, java.util.function.IntConsumer set) {
-        return new Setting.Cycle(label, () -> String.format("#%06X", get.getAsInt() & 0xFFFFFF), () -> {
-            int current = get.getAsInt() & 0xFFFFFF;
-            int index = 0;
-            for (int i = 0; i < COLOR_PRESETS.length; i++) {
-                if (COLOR_PRESETS[i] == current) {
-                    index = i;
-                    break;
-                }
-            }
-            set.accept(COLOR_PRESETS[(index + 1) % COLOR_PRESETS.length]);
-        });
     }
 
     private ModuleCard moduleCard(String name, String category, EtudeConfig.Module module, List<Setting> extra) {
@@ -175,7 +172,7 @@ public final class EtudeGui {
                 new Setting.Toggle("Background", () -> config.background, v -> config.background = v),
                 new Setting.Slider("Background Opacity %", 0, 100,
                         () -> config.backgroundOpacity, v -> config.backgroundOpacity = v),
-                colorCycle("Text Color", () -> config.textColor, v -> config.textColor = v),
+                new Setting.Color("Text Color", () -> config.textColor, v -> config.textColor = v),
                 new Setting.Toggle("Text Shadow", () -> config.textShadow, v -> config.textShadow = v),
                 new Setting.Toggle("Check Updates", () -> config.checkUpdates, v -> config.checkUpdates = v),
                 new Setting.Cycle("Update Channel", () -> config.updateChannel.name(), () -> {
@@ -223,6 +220,21 @@ public final class EtudeGui {
     }
 
     public boolean type(char c) {
+        if (picker != null && hexFocused) {
+            if (Character.digit(c, 16) >= 0 && hexInput.length() < 6) {
+                hexInput += Character.toUpperCase(c);
+                if (hexInput.length() == 6) {
+                    applyHex();
+                }
+            }
+            return true;
+        }
+        if (editingSlider != null) {
+            if (Character.isDigit(c) || (c == '-' && editText.isEmpty())) {
+                editText += c;
+            }
+            return true;
+        }
         if (!searchFocused || c < 32) {
             return false;
         }
@@ -232,6 +244,18 @@ public final class EtudeGui {
     }
 
     public boolean backspace() {
+        if (picker != null && hexFocused) {
+            if (!hexInput.isEmpty()) {
+                hexInput = hexInput.substring(0, hexInput.length() - 1);
+            }
+            return true;
+        }
+        if (editingSlider != null) {
+            if (!editText.isEmpty()) {
+                editText = editText.substring(0, editText.length() - 1);
+            }
+            return true;
+        }
         if (!searchFocused || search.isEmpty()) {
             return searchFocused;
         }
@@ -361,6 +385,162 @@ public final class EtudeGui {
         renderSettings(canvas, current.settings, sx, sy + 28, layout.settingsW);
         String hint = "Right-click: toggle  *: favorite  Scroll: list";
         canvas.text(hint, layout.panelX + 12, layout.panelY + layout.panelH - 16, MUTED, false);
+        if (picker != null) {
+            renderPicker(canvas, mouseX, mouseY);
+        }
+    }
+
+
+    private void openPicker(Setting.Color color) {
+        picker = color;
+        int rgb = color.get.getAsInt() & 0xFFFFFF;
+        float[] hsv = java.awt.Color.RGBtoHSB((rgb >> 16) & 0xFF, (rgb >> 8) & 0xFF, rgb & 0xFF, null);
+        pickerHue = hsv[0];
+        pickerSat = hsv[1];
+        pickerVal = hsv[2];
+        hexInput = String.format("%06X", rgb);
+        hexFocused = false;
+    }
+
+    private int pickerColor() {
+        return java.awt.Color.HSBtoRGB(pickerHue, pickerSat, pickerVal) & 0xFFFFFF;
+    }
+
+    private void applyPicker() {
+        picker.set.accept(pickerColor());
+        hexInput = String.format("%06X", pickerColor());
+        EtudeConfig.get().save();
+    }
+
+    private int[] pickerBox(Canvas canvas) {
+        int w = 230;
+        int h = 196;
+        return new int[]{(canvas.width() - w) / 2, (canvas.height() - h) / 2, w, h};
+    }
+
+    private void renderPicker(Canvas canvas, int mouseX, int mouseY) {
+        int[] box = pickerBox(canvas);
+        int x = box[0];
+        int y = box[1];
+        canvas.fill(0, 0, canvas.width(), canvas.height(), 0x99000000);
+        canvas.fill(x, y, box[2], box[3], PANEL);
+        canvas.fill(x, y, box[2], 1, BORDER);
+        canvas.text(picker.label, x + 12, y + 10, TEXT, false);
+        int svX = x + 12;
+        int svY = y + 30;
+        int svW = 150;
+        int svH = 110;
+        for (int i = 0; i < 30; i++) {
+            for (int j = 0; j < 22; j++) {
+                int rgb = java.awt.Color.HSBtoRGB(pickerHue, i / 29.0f, 1.0f - j / 21.0f) & 0xFFFFFF;
+                canvas.fill(svX + i * 5, svY + j * 5, 5, 5, 0xFF000000 | rgb);
+            }
+        }
+        int cursorX = svX + Math.round(pickerSat * (svW - 1));
+        int cursorY = svY + Math.round((1.0f - pickerVal) * (svH - 1));
+        canvas.fill(cursorX - 3, cursorY - 1, 7, 2, 0xFFFFFFFF);
+        canvas.fill(cursorX - 1, cursorY - 3, 2, 7, 0xFFFFFFFF);
+        int hueX = svX + svW + 10;
+        for (int j = 0; j < 55; j++) {
+            int rgb = java.awt.Color.HSBtoRGB(j / 54.0f, 1.0f, 1.0f) & 0xFFFFFF;
+            canvas.fill(hueX, svY + j * 2, 14, 2, 0xFF000000 | rgb);
+        }
+        int hueY = svY + Math.round(pickerHue * (svH - 1));
+        canvas.fill(hueX - 2, hueY - 1, 18, 2, 0xFFFFFFFF);
+        int previewX = hueX + 24;
+        canvas.fill(previewX, svY, 24, 24, 0xFF000000 | pickerColor());
+        canvas.text("#" + hexInput + (hexFocused ? "_" : ""), x + 12, y + 152,
+                hexFocused ? TEXT : MUTED, false);
+        canvas.fill(x + 12, y + 148, 90, 1, hexFocused ? ACCENT : BORDER);
+        String done = "Done";
+        int doneX = x + box[2] - 12 - canvas.textWidth(done) - 16;
+        canvas.fill(doneX, y + box[3] - 30, canvas.textWidth(done) + 16, 18, PANEL_HOVER);
+        canvas.text(done, doneX + 8, y + box[3] - 25, TEXT, false);
+    }
+
+    private boolean clickPicker(Canvas canvas, double mouseX, double mouseY) {
+        int[] box = pickerBox(canvas);
+        int x = box[0];
+        int y = box[1];
+        int svX = x + 12;
+        int svY = y + 30;
+        if (hover((int) mouseX, (int) mouseY, svX, svY, 150, 110)) {
+            pickerDrag = 1;
+            dragPicker(canvas, mouseX, mouseY);
+            return true;
+        }
+        if (hover((int) mouseX, (int) mouseY, svX + 160, svY, 14, 110)) {
+            pickerDrag = 2;
+            dragPicker(canvas, mouseX, mouseY);
+            return true;
+        }
+        if (hover((int) mouseX, (int) mouseY, x + 12, y + 144, 90, 18)) {
+            hexFocused = true;
+            return true;
+        }
+        hexFocused = false;
+        String done = "Done";
+        int doneX = x + box[2] - 12 - canvas.textWidth(done) - 16;
+        if (hover((int) mouseX, (int) mouseY, doneX, y + box[3] - 30, canvas.textWidth(done) + 16, 18)
+                || !hover((int) mouseX, (int) mouseY, x, y, box[2], box[3])) {
+            picker = null;
+            EtudeConfig.get().save();
+        }
+        return true;
+    }
+
+    private void dragPicker(Canvas canvas, double mouseX, double mouseY) {
+        int[] box = pickerBox(canvas);
+        int svX = box[0] + 12;
+        int svY = box[1] + 30;
+        if (pickerDrag == 1) {
+            pickerSat = clamp01((float) ((mouseX - svX) / 149.0));
+            pickerVal = 1.0f - clamp01((float) ((mouseY - svY) / 109.0));
+            applyPicker();
+        } else if (pickerDrag == 2) {
+            pickerHue = clamp01((float) ((mouseY - svY) / 109.0));
+            applyPicker();
+        }
+    }
+
+    private static float clamp01(float value) {
+        return Math.max(0.0f, Math.min(1.0f, value));
+    }
+
+    public boolean enter() {
+        if (picker != null && hexFocused) {
+            applyHex();
+            return true;
+        }
+        if (editingSlider != null) {
+            commitEdit();
+            return true;
+        }
+        return false;
+    }
+
+    private void applyHex() {
+        try {
+            int rgb = Integer.parseInt(hexInput.replace("#", ""), 16) & 0xFFFFFF;
+            picker.set.accept(rgb);
+            float[] hsv = java.awt.Color.RGBtoHSB((rgb >> 16) & 0xFF, (rgb >> 8) & 0xFF, rgb & 0xFF, null);
+            pickerHue = hsv[0];
+            pickerSat = hsv[1];
+            pickerVal = hsv[2];
+            hexInput = String.format("%06X", rgb);
+            EtudeConfig.get().save();
+        } catch (NumberFormatException ignored) {
+        }
+    }
+
+    private void commitEdit() {
+        try {
+            int value = Integer.parseInt(editText);
+            editingSlider.set.accept(Math.max(editingSlider.min, Math.min(editingSlider.max, value)));
+            EtudeConfig.get().save();
+        } catch (NumberFormatException ignored) {
+        }
+        editingSlider = null;
     }
 
     private void renderSettings(Canvas canvas, List<Setting> settings, int sx, int startY, int settingsW) {
@@ -374,7 +554,9 @@ public final class EtudeGui {
                 canvas.fill(knobX, rowY + 2, 8, 8, toggle.get.getAsBoolean() ? BG : TEXT);
                 rowY += 20;
             } else if (setting instanceof Setting.Slider slider) {
-                canvas.text(slider.label + ": " + slider.get.getAsInt(), sx + 10, rowY, MUTED, false);
+                String valueText = slider == editingSlider ? editText + "_" : Integer.toString(slider.get.getAsInt());
+                canvas.text(slider.label + ": " + valueText, sx + 10, rowY,
+                        slider == editingSlider ? TEXT : MUTED, false);
                 int barX = sx + 10;
                 int barW = settingsW - 20;
                 canvas.fill(barX, rowY + 12, barW, 3, OFF);
@@ -387,11 +569,23 @@ public final class EtudeGui {
                 String value = cycle.get.get();
                 canvas.text(value, sx + settingsW - 10 - canvas.textWidth(value), rowY + 2, TEXT, false);
                 rowY += 20;
+            } else if (setting instanceof Setting.Color color) {
+                canvas.text(color.label, sx + 10, rowY + 2, MUTED, false);
+                String value = String.format("#%06X", color.get.getAsInt() & 0xFFFFFF);
+                canvas.fill(sx + settingsW - 24, rowY + 1, 14, 10, 0xFF000000 | (color.get.getAsInt() & 0xFFFFFF));
+                canvas.text(value, sx + settingsW - 28 - canvas.textWidth(value), rowY + 2, TEXT, false);
+                rowY += 20;
             }
         }
     }
 
     public boolean click(Canvas canvas, double mouseX, double mouseY, int button) {
+        if (picker != null) {
+            return clickPicker(canvas, mouseX, mouseY);
+        }
+        if (editingSlider != null) {
+            commitEdit();
+        }
         EtudeConfig config = EtudeConfig.get();
         List<ModuleCard> cards = cards(config);
         Layout layout = layout(canvas);
@@ -505,6 +699,11 @@ public final class EtudeGui {
                 }
                 rowY += 20;
             } else if (setting instanceof Setting.Slider slider) {
+                if (hover((int) mouseX, (int) mouseY, sx, rowY - 2, settingsW, 12)) {
+                    editingSlider = slider;
+                    editText = Integer.toString(slider.get.getAsInt());
+                    return true;
+                }
                 int barX = sx + 10;
                 int barW = settingsW - 20;
                 if (hover((int) mouseX, (int) mouseY, barX, rowY + 6, barW, 14)) {
@@ -522,12 +721,22 @@ public final class EtudeGui {
                     return true;
                 }
                 rowY += 20;
+            } else if (setting instanceof Setting.Color color) {
+                if (hover((int) mouseX, (int) mouseY, sx, rowY - 2, settingsW, 16)) {
+                    openPicker(color);
+                    return true;
+                }
+                rowY += 20;
             }
         }
         return false;
     }
 
-    public boolean drag(double mouseX) {
+    public boolean drag(Canvas canvas, double mouseX, double mouseY) {
+        if (picker != null && pickerDrag != 0) {
+            dragPicker(canvas, mouseX, mouseY);
+            return true;
+        }
         if (dragging == null) {
             return false;
         }
@@ -536,6 +745,7 @@ public final class EtudeGui {
     }
 
     public void release() {
+        pickerDrag = 0;
         if (dragging != null) {
             dragging = null;
             EtudeConfig.get().save();

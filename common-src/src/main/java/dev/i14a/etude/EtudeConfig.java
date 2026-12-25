@@ -126,6 +126,7 @@ public class EtudeConfig {
     public int crosshairSize = 5;
     public int crosshairGap = 2;
     public int crosshairThickness = 1;
+    public int crosshairOutline = 1;
     public boolean crosshairFocusColor = true;
     public CrosshairMode crosshairMode = CrosshairMode.NORMAL;
     public int crosshairColor = 0xFFFFFF;

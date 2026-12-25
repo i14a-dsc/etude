@@ -31,7 +31,7 @@ public final class EtudeGuiScreen extends Screen {
 
     @Override
     public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
-        return gui.drag(event.x()) || super.mouseDragged(event, dragX, dragY);
+        return gui.drag(VersionShim.canvas(null), event.x(), event.y()) || super.mouseDragged(event, dragX, dragY);
     }
 
     @Override
@@ -53,6 +53,9 @@ public final class EtudeGuiScreen extends Screen {
 
     @Override
     public boolean keyPressed(net.minecraft.client.input.KeyEvent event) {
+        if ((event.key() == 257 || event.key() == 335) && gui.enter()) {
+            return true;
+        }
         if (event.key() == 259 && gui.backspace()) {
             return true;
         }

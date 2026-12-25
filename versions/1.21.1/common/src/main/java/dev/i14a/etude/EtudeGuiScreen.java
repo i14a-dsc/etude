@@ -29,7 +29,7 @@ public final class EtudeGuiScreen extends Screen {
 
     @Override
     public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
-        return gui.drag(mouseX) || super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
+        return gui.drag(VersionShim.canvas(null), mouseX, mouseY) || super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
     }
 
     @Override
@@ -51,6 +51,9 @@ public final class EtudeGuiScreen extends Screen {
 
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if ((keyCode == 257 || keyCode == 335) && gui.enter()) {
+            return true;
+        }
         if (keyCode == 259 && gui.backspace()) {
             return true;
         }
