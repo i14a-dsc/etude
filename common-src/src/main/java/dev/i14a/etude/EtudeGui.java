@@ -107,7 +107,9 @@ public final class EtudeGui {
                 new Setting.Cycle("Weather", () -> config.weatherLock.name(), () -> {
                     EtudeConfig.WeatherLock[] values = EtudeConfig.WeatherLock.values();
                     config.weatherLock = values[(config.weatherLock.ordinal() + 1) % values.length];
-                }))));
+                }),
+                new Setting.Toggle("Custom Sky", () -> config.customSky, v -> config.customSky = v),
+                new Setting.Color("Sky Color", () -> config.skyColor, v -> config.skyColor = v))));
         cards.add(new ModuleCard("Fog", "Visual", () -> config.fog, v -> config.fog = v, List.of(
                 new Setting.Toggle("No Fog", () -> config.noFog, v -> config.noFog = v),
                 new Setting.Toggle("No Lava/Water Fog", () -> config.noFluidFog, v -> config.noFluidFog = v))));
