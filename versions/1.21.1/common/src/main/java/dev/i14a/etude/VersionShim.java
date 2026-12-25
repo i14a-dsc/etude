@@ -172,6 +172,10 @@ public final class VersionShim {
 
     private static volatile boolean leftClicked;
 
+    public static void noteLeftClick() {
+        leftClicked = true;
+    }
+
     public static boolean leftMouseDown() {
         boolean clicked = leftClicked;
         leftClicked = false;

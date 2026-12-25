@@ -3,7 +3,8 @@
   "package": "dev.i14a.etude.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
-    "HudMixin"
+    "HudMixin",
+    "MouseHandlerMixin"
   ],
   "injectors": {
     "defaultRequire": 1
