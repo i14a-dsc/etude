@@ -9,7 +9,7 @@ import org.slf4j.LoggerFactory;
 
 public final class EtudeMod {
     public static final String MOD_ID = "etude";
-    public static final String VERSION = "1.1.2";
+    public static final String VERSION = "1.1.3";
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
     private static KeyMapping openConfigKey;
@@ -42,11 +42,21 @@ public final class EtudeMod {
                 savedGamma = gamma.get();
             }
             if (gamma.get() < 15.0) {
-                gamma.set(15.0);
+                setGammaUnchecked(gamma, 15.0);
             }
         } else if (savedGamma != null) {
-            gamma.set(savedGamma);
+            setGammaUnchecked(gamma, savedGamma);
             savedGamma = null;
+        }
+    }
+
+    private static void setGammaUnchecked(net.minecraft.client.OptionInstance<Double> gamma, double value) {
+        try {
+            java.lang.reflect.Field field = net.minecraft.client.OptionInstance.class.getDeclaredField("value");
+            field.setAccessible(true);
+            field.set(gamma, value);
+        } catch (ReflectiveOperationException e) {
+            gamma.set(Math.min(value, 1.0));
         }
     }
 
