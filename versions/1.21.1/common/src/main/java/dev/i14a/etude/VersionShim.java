@@ -150,6 +150,31 @@ public final class VersionShim {
         }
     }
 
+
+    public static void copyVisualComponents(net.minecraft.world.item.ItemStack from,
+            net.minecraft.world.item.ItemStack to) {
+        copyIfPresent(from, to, net.minecraft.core.component.DataComponents.ENCHANTMENTS);
+        copyIfPresent(from, to, net.minecraft.core.component.DataComponents.STORED_ENCHANTMENTS);
+        copyIfPresent(from, to, net.minecraft.core.component.DataComponents.ENCHANTMENT_GLINT_OVERRIDE);
+        copyIfPresent(from, to, net.minecraft.core.component.DataComponents.TRIM);
+        copyIfPresent(from, to, net.minecraft.core.component.DataComponents.DYED_COLOR);
+        copyIfPresent(from, to, net.minecraft.core.component.DataComponents.CUSTOM_MODEL_DATA);
+        copyIfPresent(from, to, net.minecraft.core.component.DataComponents.DAMAGE);
+        copyIfPresent(from, to, net.minecraft.core.component.DataComponents.MAX_DAMAGE);
+        copyIfPresent(from, to, net.minecraft.core.component.DataComponents.PROFILE);
+        copyIfPresent(from, to, net.minecraft.core.component.DataComponents.BANNER_PATTERNS);
+        copyIfPresent(from, to, net.minecraft.core.component.DataComponents.BASE_COLOR);
+        copyIfPresent(from, to, net.minecraft.core.component.DataComponents.POTION_CONTENTS);
+    }
+
+    private static <T> void copyIfPresent(net.minecraft.world.item.ItemStack from,
+            net.minecraft.world.item.ItemStack to, net.minecraft.core.component.DataComponentType<T> type) {
+        T value = from.get(type);
+        if (value != null) {
+            to.set(type, value);
+        }
+    }
+
     private record GraphicsCanvas(GuiGraphics graphics) implements Canvas {
         public int width() { return graphics.guiWidth(); }
         public int height() { return graphics.guiHeight(); }
@@ -158,6 +183,10 @@ public final class VersionShim {
             graphics.drawString(Minecraft.getInstance().font, text, x, y, argb, shadow);
         }
         public int textWidth(String text) { return Minecraft.getInstance().font.width(text); }
+        public void item(net.minecraft.world.item.ItemStack stack, int x, int y) {
+            graphics.renderItem(stack, x, y);
+            graphics.renderItemDecorations(Minecraft.getInstance().font, stack, x, y);
+        }
         public void push() { graphics.pose().pushPose(); }
         public void translate(float x, float y) { graphics.pose().translate(x, y, 0); }
         public void scale(float scale) { graphics.pose().scale(scale, scale, 1); }

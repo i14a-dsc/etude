@@ -45,11 +45,96 @@ public final class EtudeHud {
             renderLines(canvas, config, config.coords, List.of(VersionShim.coordsLine()));
         }
         if (config.armor.enabled) {
-            renderLines(canvas, config, config.armor, VersionShim.armorLines());
+            renderArmor(canvas, config, minecraft);
         }
         if (config.effects.enabled) {
             renderLines(canvas, config, config.effects, VersionShim.effectLines());
         }
+    }
+
+
+    private final net.minecraft.world.item.ItemStack[] armorSource = new net.minecraft.world.item.ItemStack[4];
+    private final net.minecraft.world.item.ItemStack[] armorStripped = new net.minecraft.world.item.ItemStack[4];
+
+    private void renderArmor(Canvas canvas, EtudeConfig config, Minecraft minecraft) {
+        var player = minecraft.player;
+        net.minecraft.world.entity.EquipmentSlot[] slots = {
+                net.minecraft.world.entity.EquipmentSlot.HEAD, net.minecraft.world.entity.EquipmentSlot.CHEST,
+                net.minecraft.world.entity.EquipmentSlot.LEGS, net.minecraft.world.entity.EquipmentSlot.FEET};
+        java.util.List<net.minecraft.world.item.ItemStack> icons = new java.util.ArrayList<>();
+        java.util.List<String> texts = new java.util.ArrayList<>();
+        java.util.List<Integer> colors = new java.util.ArrayList<>();
+        for (int i = 0; i < slots.length; i++) {
+            var stack = player.getItemBySlot(slots[i]);
+            if (stack.isEmpty()) {
+                armorSource[i] = null;
+                armorStripped[i] = null;
+                continue;
+            }
+            if (armorSource[i] == null
+                    || !net.minecraft.world.item.ItemStack.isSameItemSameComponents(stack, armorSource[i])) {
+                armorSource[i] = stack.copy();
+                armorStripped[i] = strippedCopy(stack);
+            }
+            icons.add(armorStripped[i]);
+            int max = stack.getMaxDamage();
+            if (max > 0) {
+                int left = max - stack.getDamageValue();
+                texts.add(Integer.toString(left));
+                colors.add(durabilityColor(left, max));
+            } else {
+                texts.add("");
+                colors.add(0xFFFFFFFF);
+            }
+        }
+        if (icons.isEmpty()) {
+            return;
+        }
+        int textWidth = 0;
+        for (String text : texts) {
+            textWidth = Math.max(textWidth, canvas.textWidth(text));
+        }
+        int width = 2 + 16 + (textWidth > 0 ? 2 + textWidth : 0) + 2;
+        int height = icons.size() * 18 + 2;
+        int[] origin = origin(canvas, config.armor, width, height);
+        canvas.push();
+        canvas.translate(origin[0], origin[1]);
+        canvas.scale(config.armor.scale / 100.0f);
+        if (config.background) {
+            canvas.fill(0, 0, width, height, backgroundColor(config));
+        }
+        boolean right = config.armor.anchor == Anchor.TOP_RIGHT || config.armor.anchor == Anchor.BOTTOM_RIGHT;
+        for (int i = 0; i < icons.size(); i++) {
+            int y = 2 + i * 18;
+            int iconX = right ? width - 2 - 16 : 2;
+            canvas.item(icons.get(i), iconX, y);
+            String text = texts.get(i);
+            if (!text.isEmpty()) {
+                int textX = right ? width - 2 - 16 - 2 - canvas.textWidth(text) : 2 + 16 + 2;
+                canvas.text(text, textX, y + 4, colors.get(i), config.textShadow);
+            }
+        }
+        canvas.pop();
+    }
+
+    private static int durabilityColor(int left, int max) {
+        float fraction = left / (float) max;
+        int r;
+        int g;
+        if (fraction >= 0.5f) {
+            r = Math.round((2.0f - 2.0f * fraction) * 255.0f);
+            g = 255;
+        } else {
+            r = 255;
+            g = Math.round(2.0f * fraction * 255.0f);
+        }
+        return 0xFF000000 | (r << 16) | (g << 8);
+    }
+
+    private static net.minecraft.world.item.ItemStack strippedCopy(net.minecraft.world.item.ItemStack stack) {
+        var copy = new net.minecraft.world.item.ItemStack(stack.getItem(), 1);
+        VersionShim.copyVisualComponents(stack, copy);
+        return copy;
     }
 
     private void renderLines(Canvas canvas, EtudeConfig config, EtudeConfig.Module module, List<String> lines) {

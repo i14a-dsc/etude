@@ -11,6 +11,8 @@ public interface Canvas {
 
     int textWidth(String text);
 
+    void item(net.minecraft.world.item.ItemStack stack, int x, int y);
+
     void push();
 
     void translate(float x, float y);
