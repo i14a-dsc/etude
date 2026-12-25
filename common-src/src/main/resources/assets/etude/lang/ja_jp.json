@@ -49,5 +49,8 @@
   "etude.config.crosshair_neutral_color": "中立の色",
   "etude.config.fullbright_mode": "Fullbrightモード",
   "etude.config.update_channel": "アップデートチャンネル",
-  "etude.config.module.server_stats": "サーバー統計"
+  "etude.config.module.server_stats": "サーバー統計",
+  "etude.config.discord_rpc": "Discord RPC",
+  "etude.config.show_server": "サーバーを表示",
+  "etude.config.show_username": "ユーザー名を表示"
 }

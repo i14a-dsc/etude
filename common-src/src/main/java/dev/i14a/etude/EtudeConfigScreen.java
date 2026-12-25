@@ -41,6 +41,18 @@ public final class EtudeConfigScreen {
                 .setDefaultValue(defaults.scrollLock)
                 .setSaveConsumer(value -> config.scrollLock = value)
                 .build());
+        general.addEntry(entries.startBooleanToggle(Component.translatable("etude.config.discord_rpc"), config.discordRpc)
+                .setDefaultValue(defaults.discordRpc)
+                .setSaveConsumer(value -> config.discordRpc = value)
+                .build());
+        general.addEntry(entries.startBooleanToggle(Component.translatable("etude.config.show_server"), config.showServer)
+                .setDefaultValue(defaults.showServer)
+                .setSaveConsumer(value -> config.showServer = value)
+                .build());
+        general.addEntry(entries.startBooleanToggle(Component.translatable("etude.config.show_username"), config.showUsername)
+                .setDefaultValue(defaults.showUsername)
+                .setSaveConsumer(value -> config.showUsername = value)
+                .build());
         general.addEntry(entries.startBooleanToggle(Component.translatable("etude.config.fullbright"), config.fullbright)
                 .setDefaultValue(defaults.fullbright)
                 .setSaveConsumer(value -> config.fullbright = value)

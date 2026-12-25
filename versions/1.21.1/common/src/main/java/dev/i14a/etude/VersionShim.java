@@ -317,4 +317,40 @@ public final class VersionShim {
         public void scale(float scale) { graphics.pose().scale(scale, scale, 1); }
         public void pop() { graphics.pose().popPose(); }
     }
+
+    public static String serverName() {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.player == null) {
+            return null;
+        }
+        var server = minecraft.getCurrentServer();
+        return server == null ? "Singleplayer" : server.ip;
+    }
+
+    public static String username() {
+        return Minecraft.getInstance().getUser().getName();
+    }
+
+    public static String dimensionAsset() {
+        var player = Minecraft.getInstance().player;
+        if (player == null) {
+            return "unknown";
+        }
+        String path = player.level().dimension().location().getPath();
+        return switch (path) {
+            case "overworld" -> "overworld";
+            case "the_nether" -> "the_nether";
+            case "the_end" -> "the_end";
+            default -> "unknown";
+        };
+    }
+
+    public static String dimensionName() {
+        return switch (dimensionAsset()) {
+            case "overworld" -> "Overworld";
+            case "the_nether" -> "The Nether";
+            case "the_end" -> "The End";
+            default -> "Unknown Dimension";
+        };
+    }
 }

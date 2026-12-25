@@ -63,6 +63,9 @@ public final class EtudeGui {
                     config.fullbrightMode = values[(config.fullbrightMode.ordinal() + 1) % values.length];
                 }))));
         cards.add(new ModuleCard("Scroll Lock", () -> config.scrollLock, v -> config.scrollLock = v, List.of()));
+        cards.add(new ModuleCard("Discord RPC", () -> config.discordRpc, v -> config.discordRpc = v, List.of(
+                new Setting.Toggle("Show Server", () -> config.showServer, v -> config.showServer = v),
+                new Setting.Toggle("Show Username", () -> config.showUsername, v -> config.showUsername = v))));
         cards.add(new ModuleCard("Crosshair", () -> config.crosshair, v -> config.crosshair = v, List.of(
                 new Setting.Slider("Size", 1, 15, () -> config.crosshairSize, v -> config.crosshairSize = v),
                 new Setting.Slider("Gap", 0, 10, () -> config.crosshairGap, v -> config.crosshairGap = v),

@@ -49,5 +49,8 @@
   "etude.config.crosshair_neutral_color": "Neutral Color",
   "etude.config.fullbright_mode": "Fullbright Mode",
   "etude.config.update_channel": "Update Channel",
-  "etude.config.module.server_stats": "Server Stats"
+  "etude.config.module.server_stats": "Server Stats",
+  "etude.config.discord_rpc": "Discord RPC",
+  "etude.config.show_server": "Show Server",
+  "etude.config.show_username": "Show Username"
 }
