@@ -59,6 +59,10 @@ public final class EtudeGuiScreen extends Screen {
         if (event.key() == 259 && gui.backspace()) {
             return true;
         }
+        char c = keyToChar(event.key());
+        if (c != 0 && gui.type(c)) {
+            return true;
+        }
         return super.keyPressed(event);
     }
 
@@ -71,6 +75,24 @@ public final class EtudeGuiScreen extends Screen {
     protected void init() {
         super.init();
         setInitialFocus(this);
+    }
+
+    private static char keyToChar(int key) {
+        if (key >= 65 && key <= 90) {
+            return (char) (key + 32);
+        }
+        if (key >= 48 && key <= 57) {
+            return (char) key;
+        }
+        if (key >= 320 && key <= 329) {
+            return (char) ('0' + key - 320);
+        }
+        return switch (key) {
+            case 45 -> '-';
+            case 46 -> '.';
+            case 32 -> ' ';
+            default -> 0;
+        };
     }
 
     @Override

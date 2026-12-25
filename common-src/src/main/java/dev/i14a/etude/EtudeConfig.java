@@ -159,10 +159,10 @@ public class EtudeConfig {
     public boolean showVersion = true;
     public boolean showLoader = true;
     public boolean crosshair = false;
-    public int crosshairSize = 5;
-    public int crosshairGap = 2;
-    public int crosshairThickness = 1;
-    public int crosshairOutline = 1;
+    public float crosshairSize = 5;
+    public float crosshairGap = 3;
+    public float crosshairThickness = 1;
+    public float crosshairOutline = 1;
     public boolean crosshairFocusColor = true;
     public CrosshairMode crosshairMode = CrosshairMode.NORMAL;
     public int crosshairColor = 0xFFFFFF;

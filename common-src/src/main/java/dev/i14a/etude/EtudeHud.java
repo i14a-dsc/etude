@@ -30,10 +30,10 @@ public final class EtudeHud {
         EtudeConfig config = EtudeConfig.get();
         int centerX = canvas.width() / 2;
         int centerY = canvas.height() / 2;
-        int size = config.crosshairSize;
-        int gap = config.crosshairGap;
-        int thickness = Math.max(1, config.crosshairThickness);
-        int offset = thickness / 2;
+        float size = config.crosshairSize;
+        float gap = config.crosshairGap;
+        float thickness = Math.max(0.1f, config.crosshairThickness);
+        float offset = thickness / 2;
         int color = 0xFF000000 | (config.crosshairColor & 0xFFFFFF);
         if (config.crosshairFocusColor) {
             int focus = VersionShim.focusedEntityKind(config.crosshairMode);
@@ -44,22 +44,22 @@ public final class EtudeHud {
             }
         }
         int outline = 0xFF000000;
-        int ow = Math.max(0, config.crosshairOutline);
+        float ow = Math.max(0, config.crosshairOutline);
         if (ow > 0) {
-            canvas.fill(centerX - gap - size - ow, centerY - offset - ow, size + ow * 2, thickness + ow * 2, outline);
-            canvas.fill(centerX + gap - ow, centerY - offset - ow, size + ow * 2, thickness + ow * 2, outline);
-            canvas.fill(centerX - offset - ow, centerY - gap - size - ow, thickness + ow * 2, size + ow * 2, outline);
-            canvas.fill(centerX - offset - ow, centerY + gap - ow, thickness + ow * 2, size + ow * 2, outline);
+            canvas.fillF(centerX - gap - size - ow, centerY - offset - ow, size + ow * 2, thickness + ow * 2, outline);
+            canvas.fillF(centerX + gap - ow, centerY - offset - ow, size + ow * 2, thickness + ow * 2, outline);
+            canvas.fillF(centerX - offset - ow, centerY - gap - size - ow, thickness + ow * 2, size + ow * 2, outline);
+            canvas.fillF(centerX - offset - ow, centerY + gap - ow, thickness + ow * 2, size + ow * 2, outline);
         }
-        canvas.fill(centerX - gap - size, centerY - offset, size, thickness, color);
-        canvas.fill(centerX + gap, centerY - offset, size, thickness, color);
-        canvas.fill(centerX - offset, centerY - gap - size, thickness, size, color);
-        canvas.fill(centerX - offset, centerY + gap, thickness, size, color);
+        canvas.fillF(centerX - gap - size, centerY - offset, size, thickness, color);
+        canvas.fillF(centerX + gap, centerY - offset, size, thickness, color);
+        canvas.fillF(centerX - offset, centerY - gap - size, thickness, size, color);
+        canvas.fillF(centerX - offset, centerY + gap, thickness, size, color);
         float strength = VersionShim.attackStrength();
         if (strength < 1.0f) {
             int barWidth = 16;
             int barX = centerX - barWidth / 2;
-            int barY = centerY + gap + size + 4;
+            int barY = Math.round(centerY + gap + size + 4);
             canvas.fill(barX - 1, barY - 1, barWidth + 2, 4, outline);
             canvas.fill(barX, barY, barWidth, 2, 0xFF55555F);
             canvas.fill(barX, barY, Math.round(barWidth * strength), 2, color);

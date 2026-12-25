@@ -131,18 +131,18 @@ public final class EtudeConfigScreen {
                 .setDefaultValue(defaults.crosshair)
                 .setSaveConsumer(value -> config.crosshair = value)
                 .build());
-        crosshair.addEntry(entries.startIntSlider(Component.translatable("etude.config.crosshair_size"),
-                        config.crosshairSize, 1, 15)
+        crosshair.addEntry(entries.startFloatField(Component.translatable("etude.config.crosshair_size"),
+                        config.crosshairSize)
                 .setDefaultValue(defaults.crosshairSize)
                 .setSaveConsumer(value -> config.crosshairSize = value)
                 .build());
-        crosshair.addEntry(entries.startIntSlider(Component.translatable("etude.config.crosshair_gap"),
-                        config.crosshairGap, 0, 10)
+        crosshair.addEntry(entries.startFloatField(Component.translatable("etude.config.crosshair_gap"),
+                        config.crosshairGap)
                 .setDefaultValue(defaults.crosshairGap)
                 .setSaveConsumer(value -> config.crosshairGap = value)
                 .build());
-        crosshair.addEntry(entries.startIntSlider(Component.translatable("etude.config.crosshair_thickness"),
-                        config.crosshairThickness, 1, 5)
+        crosshair.addEntry(entries.startFloatField(Component.translatable("etude.config.crosshair_thickness"),
+                        config.crosshairThickness)
                 .setDefaultValue(defaults.crosshairThickness)
                 .setSaveConsumer(value -> config.crosshairThickness = value)
                 .build());

@@ -36,6 +36,10 @@ public final class EtudeGui {
 
         record Color(String label, IntSupplier get, java.util.function.IntConsumer set) implements Setting {
         }
+
+        record FloatSlider(String label, int minTenths, int maxTenths, IntSupplier getTenths,
+                           java.util.function.IntConsumer setTenths) implements Setting {
+        }
     }
 
     private String selectedName = EtudeConfig.get().lastModule;
@@ -52,6 +56,7 @@ public final class EtudeGui {
     private boolean hexFocused;
     private int pickerDrag;
     private Setting.Slider editingSlider;
+    private Setting.FloatSlider editingFloat;
     private int settingsScroll;
     private int settingsMaxScroll;
     private String editText = "";
@@ -178,12 +183,12 @@ public final class EtudeGui {
                 new Setting.Toggle("Show Version", () -> config.showVersion, v -> config.showVersion = v),
                 new Setting.Toggle("Show Loader", () -> config.showLoader, v -> config.showLoader = v))));
         cards.add(new ModuleCard("Crosshair", "Visual", () -> config.crosshair, v -> config.crosshair = v, List.of(
-                new Setting.Slider("Size", 1, 15, () -> config.crosshairSize, v -> config.crosshairSize = v),
-                new Setting.Slider("Gap", 0, 10, () -> config.crosshairGap, v -> config.crosshairGap = v),
-                new Setting.Slider("Thickness", 1, 5, () -> config.crosshairThickness,
-                        v -> config.crosshairThickness = v),
-                new Setting.Slider("Outline", 0, 3, () -> config.crosshairOutline,
-                        v -> config.crosshairOutline = v),
+                new Setting.FloatSlider("Size", 10, 150, () -> Math.round(config.crosshairSize * 10), v -> config.crosshairSize = v / 10.0f),
+                new Setting.FloatSlider("Gap", 0, 100, () -> Math.round(config.crosshairGap * 10), v -> config.crosshairGap = v / 10.0f),
+                new Setting.FloatSlider("Thickness", 1, 50, () -> Math.round(config.crosshairThickness * 10),
+                        v -> config.crosshairThickness = v / 10.0f),
+                new Setting.FloatSlider("Outline", 0, 30, () -> Math.round(config.crosshairOutline * 10),
+                        v -> config.crosshairOutline = v / 10.0f),
                 new Setting.Toggle("Focus Color", () -> config.crosshairFocusColor,
                         v -> config.crosshairFocusColor = v),
                 new Setting.Cycle("Mode", () -> config.crosshairMode.name(), () -> {
@@ -287,8 +292,9 @@ public final class EtudeGui {
             }
             return true;
         }
-        if (editingSlider != null) {
-            if (Character.isDigit(c) || (c == '-' && editText.isEmpty())) {
+        if (editingSlider != null || editingFloat != null) {
+            if (Character.isDigit(c) || (c == '-' && editText.isEmpty())
+                    || (c == '.' && editingFloat != null && !editText.contains("."))) {
                 editText += c;
             }
             return true;
@@ -308,7 +314,7 @@ public final class EtudeGui {
             }
             return true;
         }
-        if (editingSlider != null) {
+        if (editingSlider != null || editingFloat != null) {
             if (!editText.isEmpty()) {
                 editText = editText.substring(0, editText.length() - 1);
             }
@@ -573,7 +579,7 @@ public final class EtudeGui {
             applyHex();
             return true;
         }
-        if (editingSlider != null) {
+        if (editingSlider != null || editingFloat != null) {
             commitEdit();
             return true;
         }
@@ -595,6 +601,18 @@ public final class EtudeGui {
     }
 
     private void commitEdit() {
+        if (editingFloat != null) {
+            try {
+                float value = Float.parseFloat(editText);
+                int tenths = Math.round(value * 10);
+                editingFloat.setTenths.accept(Math.max(editingFloat.minTenths,
+                        Math.min(editingFloat.maxTenths, tenths)));
+                EtudeConfig.get().save();
+            } catch (NumberFormatException ignored) {
+            }
+            editingFloat = null;
+            return;
+        }
         try {
             int value = Integer.parseInt(editText);
             editingSlider.set.accept(Math.max(editingSlider.min, Math.min(editingSlider.max, value)));
@@ -608,13 +626,13 @@ public final class EtudeGui {
                                 int visibleH) {
         int totalH = 0;
         for (Setting setting : settings) {
-            totalH += setting instanceof Setting.Slider ? 26 : 20;
+            totalH += setting instanceof Setting.Slider || setting instanceof Setting.FloatSlider ? 26 : 20;
         }
         settingsMaxScroll = Math.max(0, totalH - visibleH);
         settingsScroll = Math.min(settingsScroll, settingsMaxScroll);
         int rowY = startY - settingsScroll;
         for (Setting setting : settings) {
-            int rowH = setting instanceof Setting.Slider ? 26 : 20;
+            int rowH = setting instanceof Setting.Slider || setting instanceof Setting.FloatSlider ? 26 : 20;
             if (rowY + rowH < startY || rowY > startY + visibleH) {
                 rowY += rowH;
                 continue;
@@ -637,6 +655,19 @@ public final class EtudeGui {
                 canvas.fill(barX, rowY + 12, Math.round(barW * fraction), 3, ACCENT);
                 canvas.fill(barX + Math.round(barW * fraction) - 2, rowY + 10, 5, 7, TEXT);
                 rowY += 26;
+            } else if (setting instanceof Setting.FloatSlider slider) {
+                String valueText = slider == editingFloat ? editText + "_"
+                        : String.format("%.1f", slider.getTenths.getAsInt() / 10.0);
+                canvas.text(slider.label + ": " + valueText, sx + 10, rowY,
+                        slider == editingFloat ? TEXT : MUTED, false);
+                int barX = sx + 10;
+                int barW = settingsW - 20;
+                canvas.fill(barX, rowY + 12, barW, 3, OFF);
+                float fraction = (slider.getTenths.getAsInt() - slider.minTenths)
+                        / (float) (slider.maxTenths - slider.minTenths);
+                canvas.fill(barX, rowY + 12, Math.round(barW * fraction), 3, ACCENT);
+                canvas.fill(barX + Math.round(barW * fraction) - 2, rowY + 10, 5, 7, TEXT);
+                rowY += 26;
             } else if (setting instanceof Setting.Cycle cycle) {
                 canvas.text(cycle.label, sx + 10, rowY + 2, MUTED, false);
                 String value = cycle.get.get();
@@ -656,7 +687,7 @@ public final class EtudeGui {
         if (picker != null) {
             return clickPicker(canvas, mouseX, mouseY);
         }
-        if (editingSlider != null) {
+        if (editingSlider != null || editingFloat != null) {
             commitEdit();
         }
         EtudeConfig config = EtudeConfig.get();
@@ -785,6 +816,22 @@ public final class EtudeGui {
                     dragX = barX;
                     dragWidth = barW;
                     dragTo(mouseX);
+                    return true;
+                }
+                rowY += 26;
+            } else if (setting instanceof Setting.FloatSlider slider) {
+                if (hover((int) mouseX, (int) mouseY, sx, rowY - 2, settingsW, 12)) {
+                    editingFloat = slider;
+                    editText = String.format("%.1f", slider.getTenths.getAsInt() / 10.0);
+                    return true;
+                }
+                int barX = sx + 10;
+                int barW = settingsW - 20;
+                if (hover((int) mouseX, (int) mouseY, barX, rowY + 6, barW, 14)) {
+                    float fraction = Math.max(0.0f, Math.min(1.0f, (float) (mouseX - barX) / barW));
+                    slider.setTenths.accept(slider.minTenths
+                            + Math.round(fraction * (slider.maxTenths - slider.minTenths)));
+                    config.save();
                     return true;
                 }
                 rowY += 26;
