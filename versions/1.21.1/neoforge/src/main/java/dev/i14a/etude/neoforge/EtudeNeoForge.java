@@ -12,6 +12,6 @@ public class EtudeNeoForge {
     public EtudeNeoForge(ModContainer container) {
         EtudeMod.initClient();
         container.registerExtensionPoint(IConfigScreenFactory.class,
-                (minecraft, parent) -> EtudeConfigScreen.create(parent));
+                (minecraft, parent) -> dev.i14a.etude.VersionShim.openConfig(parent));
     }
 }

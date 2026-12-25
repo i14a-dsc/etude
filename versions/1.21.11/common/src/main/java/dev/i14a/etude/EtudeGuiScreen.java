@@ -1,0 +1,45 @@
+package dev.i14a.etude;
+
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.network.chat.Component;
+
+public final class EtudeGuiScreen extends Screen {
+    private final Screen parent;
+    private final EtudeGui gui;
+
+    public EtudeGuiScreen(Screen parent) {
+        super(Component.literal("Etude"));
+        this.parent = parent;
+        this.gui = new EtudeGui(
+                () -> VersionShim.setScreen(EtudeConfigScreen.create(parent)),
+                () -> VersionShim.setScreen(parent));
+    }
+
+    @Override
+    public void render(net.minecraft.client.gui.GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        gui.render(VersionShim.canvas(graphics), mouseX, mouseY);
+    }
+
+    @Override
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        return gui.click(VersionShim.canvas(null), event.x(), event.y(), event.button())
+                || super.mouseClicked(event, doubleClick);
+    }
+
+    @Override
+    public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
+        return gui.drag(event.x()) || super.mouseDragged(event, dragX, dragY);
+    }
+
+    @Override
+    public boolean mouseReleased(MouseButtonEvent event) {
+        gui.release();
+        return super.mouseReleased(event);
+    }
+
+    @Override
+    public void onClose() {
+        VersionShim.setScreen(parent);
+    }
+}

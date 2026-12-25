@@ -40,5 +40,6 @@
   "etude.config.crosshair_size": "クロスヘアの長さ",
   "etude.config.crosshair_gap": "クロスヘアの隙間",
   "etude.config.crosshair_thickness": "クロスヘアの太さ",
-  "etude.config.category.crosshair": "クロスヘア"
+  "etude.config.category.crosshair": "クロスヘア",
+  "etude.config.gui_style": "GUIスタイル（Etude/Cloth）"
 }

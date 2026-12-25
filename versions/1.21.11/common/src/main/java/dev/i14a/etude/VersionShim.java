@@ -105,6 +105,17 @@ public final class VersionShim {
 
 
 
+    public static Screen openConfig(Screen parent) {
+        return EtudeConfig.get().guiStyle == EtudeConfig.GuiStyle.CLOTH
+                ? EtudeConfigScreen.create(parent) : new EtudeGuiScreen(parent);
+    }
+
+    public static boolean focusedOnEnemy() {
+        var minecraft = Minecraft.getInstance();
+        return minecraft.hitResult instanceof net.minecraft.world.phys.EntityHitResult hit
+                && hit.getEntity() instanceof net.minecraft.world.entity.monster.Enemy;
+    }
+
     public static float attackStrength() {
         var player = Minecraft.getInstance().player;
         return player == null ? 1.0f : player.getAttackStrengthScale(0.0f);
@@ -205,8 +216,8 @@ public final class VersionShim {
     }
 
     private record GraphicsCanvas(GuiGraphics graphics) implements Canvas {
-        public int width() { return graphics.guiWidth(); }
-        public int height() { return graphics.guiHeight(); }
+        public int width() { return graphics != null ? graphics.guiWidth() : Minecraft.getInstance().getWindow().getGuiScaledWidth(); }
+        public int height() { return graphics != null ? graphics.guiHeight() : Minecraft.getInstance().getWindow().getGuiScaledHeight(); }
         public void fill(int x, int y, int w, int h, int argb) { graphics.fill(x, y, x + w, y + h, argb); }
         public void text(String text, int x, int y, int argb, boolean shadow) {
             graphics.drawString(Minecraft.getInstance().font, text, x, y, argb, shadow);

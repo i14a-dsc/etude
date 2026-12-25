@@ -50,6 +50,11 @@ public final class EtudeConfigScreen {
                 .setDefaultValue(defaults.logoStyle)
                 .setSaveConsumer(value -> config.logoStyle = value)
                 .build());
+        general.addEntry(entries.startEnumSelector(Component.translatable("etude.config.gui_style"),
+                        EtudeConfig.GuiStyle.class, config.guiStyle)
+                .setDefaultValue(defaults.guiStyle)
+                .setSaveConsumer(value -> config.guiStyle = value)
+                .build());
         general.addEntry(entries.startBooleanToggle(Component.translatable("etude.config.check_updates"), config.checkUpdates)
                 .setDefaultValue(defaults.checkUpdates)
                 .setSaveConsumer(value -> config.checkUpdates = value)

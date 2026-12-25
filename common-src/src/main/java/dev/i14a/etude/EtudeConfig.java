@@ -14,6 +14,10 @@ public class EtudeConfig {
         DEFAULT, MINIMUM, DISABLED
     }
 
+    public enum GuiStyle {
+        ETUDE, CLOTH
+    }
+
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static EtudeConfig instance;
     private static String activeProfile = "Default";
@@ -62,6 +66,8 @@ public class EtudeConfig {
     public int crosshairSize = 5;
     public int crosshairGap = 2;
     public int crosshairThickness = 1;
+    public boolean crosshairFocusColor = true;
+    public GuiStyle guiStyle = GuiStyle.ETUDE;
     public LogoStyle logoStyle = LogoStyle.DEFAULT;
     public boolean checkUpdates = true;
     public String updateUrl = "https://etude.i14a.workers.dev/version.json";
@@ -160,6 +166,7 @@ public class EtudeConfig {
         if (loaded.effects == null) loaded.effects = defaults.effects;
         if (loaded.updateUrl == null) loaded.updateUrl = defaults.updateUrl;
         if (loaded.logoStyle == null) loaded.logoStyle = defaults.logoStyle;
+        if (loaded.guiStyle == null) loaded.guiStyle = defaults.guiStyle;
         for (Module module : new Module[]{loaded.keystrokes, loaded.fps, loaded.ping,
                 loaded.coords, loaded.armor, loaded.effects}) {
             if (module.anchor == null) module.anchor = Anchor.TOP_LEFT;
