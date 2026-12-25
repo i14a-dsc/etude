@@ -413,7 +413,6 @@ public final class VersionShim {
             case OFF -> -1L;
         };
         if (time >= 0) {
-            minecraft.level.setTimeFromServer(time);
         }
         switch (config.weatherLock) {
             case CLEAR -> {

@@ -139,6 +139,20 @@ public class EtudeConfig {
     public UpdateChannel updateChannel = UpdateChannel.AUTO;
     public String ignoredVersion = "";
 
+    public long lockedTimeTicks() {
+        if (!enabled || !clientEnvironment) {
+            return -1L;
+        }
+        return switch (timeLock) {
+            case DAY -> 1000L;
+            case NOON -> 6000L;
+            case SUNSET -> 12000L;
+            case NIGHT -> 14000L;
+            case MIDNIGHT -> 18000L;
+            case OFF -> -1L;
+        };
+    }
+
     public static EtudeConfig get() {
         if (instance == null) {
             instance = load();
