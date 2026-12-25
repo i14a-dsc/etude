@@ -24,6 +24,23 @@ public final class EtudeConfigScreen {
                 .setDefaultValue(defaults.enabled)
                 .setSaveConsumer(value -> config.enabled = value)
                 .build());
+        general.addEntry(entries.startSelector(Component.translatable("etude.config.profile"),
+                        EtudeConfig.profileNames().toArray(new String[0]), EtudeConfig.activeProfile())
+                .setDefaultValue("Default")
+                .setSaveConsumer(EtudeConfig::switchProfile)
+                .build());
+        general.addEntry(entries.startStrField(Component.translatable("etude.config.new_profile"), "")
+                .setDefaultValue("")
+                .setSaveConsumer(value -> {
+                    if (!value.isBlank()) {
+                        EtudeConfig.createProfile(value.trim());
+                    }
+                })
+                .build());
+        general.addEntry(entries.startBooleanToggle(Component.translatable("etude.config.scroll_lock"), config.scrollLock)
+                .setDefaultValue(defaults.scrollLock)
+                .setSaveConsumer(value -> config.scrollLock = value)
+                .build());
         general.addEntry(entries.startBooleanToggle(Component.translatable("etude.config.fullbright"), config.fullbright)
                 .setDefaultValue(defaults.fullbright)
                 .setSaveConsumer(value -> config.fullbright = value)

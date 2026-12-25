@@ -104,6 +104,11 @@ public final class VersionShim {
 
 
 
+    public static void actionBar(String text) {
+        Minecraft.getInstance().gui.hud.setOverlayMessage(
+                net.minecraft.network.chat.Component.literal(text), false);
+    }
+
     public static boolean isTitleScreen() {
         return currentScreen() instanceof net.minecraft.client.gui.screens.TitleScreen;
     }

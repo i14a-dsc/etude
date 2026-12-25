@@ -9,12 +9,13 @@ import org.slf4j.LoggerFactory;
 
 public final class EtudeMod {
     public static final String MOD_ID = "etude";
-    public static final String VERSION = "1.4.0";
+    public static final String VERSION = "1.5.0";
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
     private static KeyMapping openConfigKey;
     private static KeyMapping toggleKey;
     private static KeyMapping fullbrightKey;
+    private static KeyMapping profileKey;
     private static Double savedGamma;
     private static boolean updateShown;
 
@@ -26,14 +27,23 @@ public final class EtudeMod {
         openConfigKey = VersionShim.createKeyMapping("key.etude.open_config");
         toggleKey = VersionShim.createKeyMapping("key.etude.toggle");
         fullbrightKey = VersionShim.createKeyMapping("key.etude.fullbright");
+        profileKey = VersionShim.createKeyMapping("key.etude.cycle_profile");
         KeyMappingRegistry.register(openConfigKey);
         KeyMappingRegistry.register(toggleKey);
         KeyMappingRegistry.register(fullbrightKey);
+        KeyMappingRegistry.register(profileKey);
         healKeyMappings();
         EtudeHud hud = new EtudeHud();
         VersionShim.registerHud(hud);
         VersionShim.registerScreenOverlay(hud);
         ClientTickEvent.CLIENT_POST.register(EtudeMod::tick);
+        dev.architectury.event.events.client.ClientRawInputEvent.MOUSE_SCROLLED.register((minecraft, amountX, amountY) -> {
+            EtudeConfig config = EtudeConfig.get();
+            if (config.enabled && config.scrollLock && VersionShim.currentScreen() == null) {
+                return dev.architectury.event.EventResult.interruptFalse();
+            }
+            return dev.architectury.event.EventResult.pass();
+        });
         UpdateChecker.checkAsync();
     }
 
@@ -64,7 +74,7 @@ public final class EtudeMod {
 
     private static void healKeyMappings() {
         boolean healed = false;
-        for (KeyMapping mapping : new KeyMapping[]{openConfigKey, toggleKey, fullbrightKey}) {
+        for (KeyMapping mapping : new KeyMapping[]{openConfigKey, toggleKey, fullbrightKey, profileKey}) {
             if (mapping != null && mapping.saveString().endsWith(".-1")) {
                 mapping.setKey(com.mojang.blaze3d.platform.InputConstants.UNKNOWN);
                 healed = true;
@@ -89,6 +99,10 @@ public final class EtudeMod {
             EtudeConfig config = EtudeConfig.get();
             config.fullbright = !config.fullbright;
             config.save();
+        }
+        while (profileKey.consumeClick()) {
+            String name = EtudeConfig.cycleProfile();
+            VersionShim.actionBar("Etude profile: " + name);
         }
         applyFullbright(minecraft);
         UpdateChecker.Update update = UpdateChecker.available();

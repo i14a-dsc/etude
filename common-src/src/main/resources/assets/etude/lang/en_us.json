@@ -31,5 +31,9 @@
   "etude.anchor.bottom_right": "Bottom Right",
   "key.etude.fullbright": "Toggle Fullbright",
   "etude.config.fullbright": "Fullbright",
-  "etude.config.logo_style": "Logo Style"
+  "etude.config.logo_style": "Logo Style",
+  "etude.config.profile": "Profile",
+  "etude.config.new_profile": "New Profile (name, then save)",
+  "etude.config.scroll_lock": "Scroll Lock (no hotbar scroll)",
+  "key.etude.cycle_profile": "Cycle Profile"
 }

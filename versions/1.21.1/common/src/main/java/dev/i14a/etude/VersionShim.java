@@ -98,6 +98,13 @@ public final class VersionShim {
 
 
 
+    public static void actionBar(String text) {
+        var player = Minecraft.getInstance().player;
+        if (player != null) {
+            player.displayClientMessage(net.minecraft.network.chat.Component.literal(text), true);
+        }
+    }
+
     public static boolean isTitleScreen() {
         return currentScreen() instanceof net.minecraft.client.gui.screens.TitleScreen;
     }

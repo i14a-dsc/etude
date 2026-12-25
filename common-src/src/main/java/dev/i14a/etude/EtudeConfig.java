@@ -16,6 +16,13 @@ public class EtudeConfig {
 
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static EtudeConfig instance;
+    private static String activeProfile = "Default";
+    private static final java.util.Map<String, EtudeConfig> profiles = new java.util.LinkedHashMap<>();
+
+    private static class ProfilesFile {
+        public String active = "Default";
+        public java.util.Map<String, EtudeConfig> profiles = new java.util.LinkedHashMap<>();
+    }
 
     public static class Module {
         public boolean enabled;
@@ -50,6 +57,7 @@ public class EtudeConfig {
     public int textColor = 0xFFFFFF;
     public boolean textShadow = true;
     public boolean fullbright = false;
+    public boolean scrollLock = false;
     public LogoStyle logoStyle = LogoStyle.DEFAULT;
     public boolean checkUpdates = true;
     public String updateUrl = "https://etude.i14a.workers.dev/version.json";
@@ -66,26 +74,103 @@ public class EtudeConfig {
         return Platform.getConfigFolder().resolve("etude.json");
     }
 
+    private static Path profilesPath() {
+        return Platform.getConfigFolder().resolve("etude-profiles.json");
+    }
+
+    public static String activeProfile() {
+        get();
+        return activeProfile;
+    }
+
+    public static java.util.List<String> profileNames() {
+        get();
+        return new java.util.ArrayList<>(profiles.keySet());
+    }
+
+    public static void switchProfile(String name) {
+        get();
+        EtudeConfig target = profiles.get(name);
+        if (target == null || name.equals(activeProfile)) {
+            return;
+        }
+        profiles.put(activeProfile, instance);
+        activeProfile = name;
+        instance = target;
+        instance.save();
+    }
+
+    public static String cycleProfile() {
+        java.util.List<String> names = profileNames();
+        if (names.size() < 2) {
+            return activeProfile;
+        }
+        switchProfile(names.get((names.indexOf(activeProfile) + 1) % names.size()));
+        return activeProfile;
+    }
+
+    public static void createProfile(String name) {
+        get();
+        if (name == null || name.isBlank() || profiles.containsKey(name)) {
+            return;
+        }
+        profiles.put(activeProfile, instance);
+        EtudeConfig copy = GSON.fromJson(GSON.toJson(instance), EtudeConfig.class);
+        profiles.put(name, copy);
+        activeProfile = name;
+        instance = copy;
+        instance.save();
+    }
+
     private static EtudeConfig load() {
+        Path profilesFile = profilesPath();
+        if (Files.exists(profilesFile)) {
+            try (Reader reader = Files.newBufferedReader(profilesFile)) {
+                ProfilesFile loaded = GSON.fromJson(reader, ProfilesFile.class);
+                if (loaded != null && loaded.profiles != null && !loaded.profiles.isEmpty()) {
+                    profiles.clear();
+                    loaded.profiles.forEach((name, config) ->
+                            profiles.put(name, config == null ? new EtudeConfig() : sanitize(config)));
+                    activeProfile = profiles.containsKey(loaded.active) ? loaded.active
+                            : profiles.keySet().iterator().next();
+                    return profiles.get(activeProfile);
+                }
+            } catch (IOException | RuntimeException e) {
+                EtudeMod.LOGGER.warn("Failed to load Etude profiles, using defaults", e);
+            }
+        }
+        EtudeConfig legacy = loadLegacy();
+        profiles.clear();
+        profiles.put("Default", legacy);
+        activeProfile = "Default";
+        return legacy;
+    }
+
+    private static EtudeConfig sanitize(EtudeConfig loaded) {
+        EtudeConfig defaults = new EtudeConfig();
+        if (loaded.keystrokes == null) loaded.keystrokes = defaults.keystrokes;
+        if (loaded.fps == null) loaded.fps = defaults.fps;
+        if (loaded.ping == null) loaded.ping = defaults.ping;
+        if (loaded.coords == null) loaded.coords = defaults.coords;
+        if (loaded.armor == null) loaded.armor = defaults.armor;
+        if (loaded.effects == null) loaded.effects = defaults.effects;
+        if (loaded.updateUrl == null) loaded.updateUrl = defaults.updateUrl;
+        if (loaded.logoStyle == null) loaded.logoStyle = defaults.logoStyle;
+        for (Module module : new Module[]{loaded.keystrokes, loaded.fps, loaded.ping,
+                loaded.coords, loaded.armor, loaded.effects}) {
+            if (module.anchor == null) module.anchor = Anchor.TOP_LEFT;
+            if (module.scale <= 0) module.scale = 100;
+        }
+        return loaded;
+    }
+
+    private static EtudeConfig loadLegacy() {
         Path path = path();
         if (Files.exists(path)) {
             try (Reader reader = Files.newBufferedReader(path)) {
                 EtudeConfig loaded = GSON.fromJson(reader, EtudeConfig.class);
                 if (loaded != null) {
-                    EtudeConfig defaults = new EtudeConfig();
-                    if (loaded.keystrokes == null) loaded.keystrokes = defaults.keystrokes;
-                    if (loaded.fps == null) loaded.fps = defaults.fps;
-                    if (loaded.ping == null) loaded.ping = defaults.ping;
-                    if (loaded.coords == null) loaded.coords = defaults.coords;
-                    if (loaded.armor == null) loaded.armor = defaults.armor;
-                    if (loaded.effects == null) loaded.effects = defaults.effects;
-                    if (loaded.updateUrl == null) loaded.updateUrl = defaults.updateUrl;
-                    for (Module module : new Module[]{loaded.keystrokes, loaded.fps, loaded.ping,
-                            loaded.coords, loaded.armor, loaded.effects}) {
-                        if (module.anchor == null) module.anchor = Anchor.TOP_LEFT;
-                        if (module.scale <= 0) module.scale = 100;
-                    }
-                    return loaded;
+                    return sanitize(loaded);
                 }
             } catch (IOException | RuntimeException e) {
                 EtudeMod.LOGGER.warn("Failed to load Etude config, using defaults", e);
@@ -95,10 +180,14 @@ public class EtudeConfig {
     }
 
     public void save() {
+        profiles.put(activeProfile, this);
+        ProfilesFile file = new ProfilesFile();
+        file.active = activeProfile;
+        file.profiles = profiles;
         try {
-            Files.createDirectories(path().getParent());
-            try (Writer writer = Files.newBufferedWriter(path())) {
-                GSON.toJson(this, writer);
+            Files.createDirectories(profilesPath().getParent());
+            try (Writer writer = Files.newBufferedWriter(profilesPath())) {
+                GSON.toJson(file, writer);
             }
         } catch (IOException e) {
             EtudeMod.LOGGER.warn("Failed to save Etude config", e);
