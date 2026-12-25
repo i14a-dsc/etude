@@ -9,7 +9,7 @@ import org.slf4j.LoggerFactory;
 
 public final class EtudeMod {
     public static final String MOD_ID = "etude";
-    public static final String VERSION = "0.1.28-indev";
+    public static final String VERSION = "0.1.29-indev";
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
     private static KeyMapping openConfigKey;

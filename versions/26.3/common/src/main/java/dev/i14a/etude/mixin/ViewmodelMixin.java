@@ -25,8 +25,8 @@ public abstract class ViewmodelMixin {
         }
         if (config.oldAnimations) {
             var minecraft = net.minecraft.client.Minecraft.getInstance();
-            if (minecraft.player != null && minecraft.player.isUsingItem()
-                    && minecraft.options.keyAttack.isDown()) {
+            if (minecraft.player != null && minecraft.options.keyAttack.isDown()
+                    && minecraft.player.getMainHandItem().is(net.minecraft.tags.ItemTags.SWORDS)) {
                 pose.translate(0.0, -0.05, 0.0);
                 pose.mulPose(new org.joml.Matrix4f().rotationX((float) Math.toRadians(-18.0)));
             }
