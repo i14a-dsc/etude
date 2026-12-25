@@ -104,7 +104,7 @@ public final class EtudeHud {
         int iconY = y + 14;
         canvas.icon(iconX, iconY, 28);
         int textX = x + 54;
-        canvas.text("Etude \u2022 now", textX, y + 12, withAlpha(0xCFC4BE, alpha), false);
+        canvas.text("Etude \u2022 " + relativeDate(update.date()), textX, y + 12, withAlpha(0xCFC4BE, alpha), false);
         canvas.text("Etude is outdated!", textX, y + 25, withAlpha(0xFFFFFF, alpha), false);
         canvas.text("v" + update.version() + " is available (current v" + EtudeMod.VERSION + ")",
                 textX, y + 37, withAlpha(0xE8DED9, alpha), false);
@@ -146,6 +146,28 @@ public final class EtudeHud {
                 toastDismissed = true;
             }
         }
+    }
+
+    private static String relativeDate(long epochSeconds) {
+        if (epochSeconds <= 0) {
+            return "now";
+        }
+        long diff = System.currentTimeMillis() / 1000 - epochSeconds;
+        if (diff < 3600) {
+            long minutes = Math.max(1, diff / 60);
+            return minutes + (minutes == 1 ? " minute ago" : " minutes ago");
+        }
+        if (diff < 86400) {
+            long hours = diff / 3600;
+            return hours + (hours == 1 ? " hour ago" : " hours ago");
+        }
+        if (diff < 3 * 86400) {
+            long days = diff / 86400;
+            return days + (days == 1 ? " day ago" : " days ago");
+        }
+        return java.time.Instant.ofEpochSecond(epochSeconds)
+                .atZone(java.time.ZoneId.systemDefault())
+                .format(java.time.format.DateTimeFormatter.ofPattern("yyyy/MM/dd"));
     }
 
     private static int withAlpha(int rgb, int alpha) {

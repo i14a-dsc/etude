@@ -9,7 +9,7 @@ import java.net.http.HttpResponse;
 import java.time.Duration;
 
 public final class UpdateChecker {
-    public record Update(String version, String url) {
+    public record Update(String version, String url, long date) {
     }
 
     private static volatile Update available;
@@ -44,8 +44,9 @@ public final class UpdateChecker {
                     String latest = json.get("version").getAsString();
                     String url = json.has("url") ? json.get("url").getAsString()
                             : "https://github.com/i14a-dsc/etude/releases";
+                    long date = json.has("date") ? json.get("date").getAsLong() : 0;
                     if (isNewer(latest, EtudeMod.VERSION)) {
-                        available = new Update(latest, url);
+                        available = new Update(latest, url, date);
                         EtudeMod.LOGGER.info("Etude update available: {} (current {})", latest, EtudeMod.VERSION);
                     }
                 })
