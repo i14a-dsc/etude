@@ -59,5 +59,7 @@
   "etude.config.outline_opacity": "Outline Opacity %",
   "etude.config.overlay_color": "Overlay Color",
   "etude.config.overlay_opacity": "Overlay Opacity %",
-  "etude.config.outline_rgb": "Outline RGB"
+  "etude.config.outline_rgb": "Outline RGB",
+  "etude.config.show_version": "Show Version",
+  "etude.config.show_loader": "Show Loader"
 }

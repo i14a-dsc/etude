@@ -52,7 +52,27 @@ public final class DiscordRpc {
         String server = VersionShim.serverName();
         String details = server == null ? "In the menus"
                 : config.showServer ? server : "Playing Minecraft";
-        String state = config.showUsername ? VersionShim.username() : "";
+        StringBuilder stateBuilder = new StringBuilder();
+        if (config.showUsername) {
+            stateBuilder.append(VersionShim.username());
+        }
+        StringBuilder versionPart = new StringBuilder();
+        if (config.showLoader) {
+            versionPart.append(loaderName());
+        }
+        if (config.showVersion) {
+            if (!versionPart.isEmpty()) {
+                versionPart.append(" ");
+            }
+            versionPart.append(dev.architectury.platform.Platform.getMinecraftVersion());
+        }
+        if (!versionPart.isEmpty()) {
+            if (!stateBuilder.isEmpty()) {
+                stateBuilder.append(" - ");
+            }
+            stateBuilder.append(versionPart);
+        }
+        String state = stateBuilder.toString();
         String asset = server == null ? "unknown" : VersionShim.dimensionAsset();
         String assetText = server == null ? "Etude" : VersionShim.dimensionName();
         return "{\"cmd\":\"SET_ACTIVITY\",\"args\":{\"pid\":" + ProcessHandle.current().pid()
@@ -62,6 +82,16 @@ public final class DiscordRpc {
                 + ",\"assets\":{\"large_image\":\"" + asset + "\",\"large_text\":\""
                 + escape(assetText) + "\",\"small_image\":\"etude\",\"small_text\":\"Etude\"}}},\"nonce\":\""
                 + System.nanoTime() + "\"}";
+    }
+
+    private static String loaderName() {
+        if (dev.architectury.platform.Platform.isNeoForge()) {
+            return "NeoForge";
+        }
+        if (dev.architectury.platform.Platform.isFabric()) {
+            return "Fabric";
+        }
+        return "Unknown";
     }
 
     private static String escape(String text) {

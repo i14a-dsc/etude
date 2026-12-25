@@ -92,6 +92,8 @@ public class EtudeConfig {
     public boolean discordRpc = true;
     public boolean showServer = true;
     public boolean showUsername = true;
+    public boolean showVersion = true;
+    public boolean showLoader = true;
     public boolean crosshair = false;
     public int crosshairSize = 5;
     public int crosshairGap = 2;

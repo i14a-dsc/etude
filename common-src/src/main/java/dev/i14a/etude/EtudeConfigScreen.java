@@ -84,6 +84,14 @@ public final class EtudeConfigScreen {
                 .setDefaultValue(defaults.showUsername)
                 .setSaveConsumer(value -> config.showUsername = value)
                 .build());
+        general.addEntry(entries.startBooleanToggle(Component.translatable("etude.config.show_version"), config.showVersion)
+                .setDefaultValue(defaults.showVersion)
+                .setSaveConsumer(value -> config.showVersion = value)
+                .build());
+        general.addEntry(entries.startBooleanToggle(Component.translatable("etude.config.show_loader"), config.showLoader)
+                .setDefaultValue(defaults.showLoader)
+                .setSaveConsumer(value -> config.showLoader = value)
+                .build());
         general.addEntry(entries.startBooleanToggle(Component.translatable("etude.config.fullbright"), config.fullbright)
                 .setDefaultValue(defaults.fullbright)
                 .setSaveConsumer(value -> config.fullbright = value)
