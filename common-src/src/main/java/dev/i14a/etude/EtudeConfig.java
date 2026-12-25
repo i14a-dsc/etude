@@ -67,7 +67,7 @@ public class EtudeConfig {
     public Module fps = new Module(true, Anchor.TOP_LEFT, 0, 0);
     public Module ping = new Module(true, Anchor.TOP_LEFT, 0, 14);
     public Module serverStats = new Module(false, Anchor.TOP_LEFT, 0, 28);
-    public Module coords = new Module(true, Anchor.TOP_LEFT, 0, 28);
+    public Module coords = new Module(true, Anchor.TOP_LEFT, 0, 42);
     public Module armor = new Module(true, Anchor.BOTTOM_RIGHT, 0, 0);
     public Module effects = new Module(true, Anchor.TOP_RIGHT, 0, 0);
     public boolean showCps = true;
@@ -87,6 +87,8 @@ public class EtudeConfig {
     public int overlayColor = 0xFFFFFF;
     public int overlayOpacity = 35;
     public boolean outlineRgb = false;
+    public java.util.List<String> favorites = new java.util.ArrayList<>();
+    public String lastModule = "";
     public boolean discordRpc = true;
     public boolean showServer = true;
     public boolean showUsername = true;

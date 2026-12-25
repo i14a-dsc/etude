@@ -43,6 +43,25 @@ public final class EtudeGuiScreen extends Screen {
     }
 
     @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        gui.scroll(scrollY);
+        return true;
+    }
+
+    @Override
+    public boolean charTyped(net.minecraft.client.input.CharacterEvent event) {
+        return gui.type((char) event.codepoint()) || super.charTyped(event);
+    }
+
+    @Override
+    public boolean keyPressed(net.minecraft.client.input.KeyEvent event) {
+        if (event.key() == 259 && gui.backspace()) {
+            return true;
+        }
+        return super.keyPressed(event);
+    }
+
+    @Override
     public void onClose() {
         VersionShim.setScreen(parent);
     }

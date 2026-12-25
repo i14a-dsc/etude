@@ -39,6 +39,25 @@ public final class EtudeGuiScreen extends Screen {
     }
 
     @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        gui.scroll(scrollY);
+        return true;
+    }
+
+    @Override
+    public boolean charTyped(char c, int modifiers) {
+        return gui.type(c) || super.charTyped(c, modifiers);
+    }
+
+    @Override
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (keyCode == 259 && gui.backspace()) {
+            return true;
+        }
+        return super.keyPressed(keyCode, scanCode, modifiers);
+    }
+
+    @Override
     public void onClose() {
         VersionShim.setScreen(parent);
     }

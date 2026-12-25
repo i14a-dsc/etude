@@ -16,9 +16,12 @@ public final class EtudeGui {
     private static final int ACCENT = 0xFFF2F2F5;
     private static final int OFF = 0xFF3A3A46;
 
-    private record ModuleCard(String name, BooleanSupplier enabled, Consumer<Boolean> setEnabled,
-                              List<Setting> settings) {
+    private record ModuleCard(String name, String category, BooleanSupplier enabled,
+                              Consumer<Boolean> setEnabled, List<Setting> settings) {
     }
+
+    private static final String[] FILTERS =
+            {"All", "Favorites", "Visual", "HUD", "Gameplay", "Other", "On", "Off"};
 
     private sealed interface Setting {
         record Toggle(String label, BooleanSupplier get, Consumer<Boolean> set) implements Setting {
@@ -32,8 +35,12 @@ public final class EtudeGui {
         }
     }
 
-    private int selected;
+    private String selectedName = EtudeConfig.get().lastModule;
     private int tab;
+    private int filter;
+    private int scroll;
+    private String search = "";
+    private boolean searchFocused;
     private Setting.Slider dragging;
     private int dragX;
     private int dragWidth;
@@ -47,23 +54,23 @@ public final class EtudeGui {
 
     private List<ModuleCard> cards(EtudeConfig config) {
         List<ModuleCard> cards = new ArrayList<>();
-        cards.add(moduleCard("Keystrokes", config.keystrokes, List.of(
+        cards.add(moduleCard("Keystrokes", "HUD", config.keystrokes, List.of(
                 new Setting.Toggle("CPS", () -> config.showCps, v -> config.showCps = v),
                 new Setting.Toggle("Mouse Buttons", () -> config.showMouseButtons, v -> config.showMouseButtons = v),
                 new Setting.Toggle("Jump", () -> config.showJump, v -> config.showJump = v))));
-        cards.add(moduleCard("FPS", config.fps, List.of()));
-        cards.add(moduleCard("Ping", config.ping, List.of()));
-        cards.add(moduleCard("Server Stats", config.serverStats, List.of()));
-        cards.add(moduleCard("Coordinates", config.coords, List.of()));
-        cards.add(moduleCard("Armor", config.armor, List.of()));
-        cards.add(moduleCard("Effects", config.effects, List.of()));
-        cards.add(new ModuleCard("Fullbright", () -> config.fullbright, v -> config.fullbright = v, List.of(
+        cards.add(moduleCard("FPS", "HUD", config.fps, List.of()));
+        cards.add(moduleCard("Ping", "HUD", config.ping, List.of()));
+        cards.add(moduleCard("Server Stats", "HUD", config.serverStats, List.of()));
+        cards.add(moduleCard("Coordinates", "HUD", config.coords, List.of()));
+        cards.add(moduleCard("Armor", "HUD", config.armor, List.of()));
+        cards.add(moduleCard("Effects", "HUD", config.effects, List.of()));
+        cards.add(new ModuleCard("Fullbright", "Visual", () -> config.fullbright, v -> config.fullbright = v, List.of(
                 new Setting.Cycle("Mode", () -> config.fullbrightMode.name(), () -> {
                     EtudeConfig.FullbrightMode[] values = EtudeConfig.FullbrightMode.values();
                     config.fullbrightMode = values[(config.fullbrightMode.ordinal() + 1) % values.length];
                 }))));
-        cards.add(new ModuleCard("Scroll Lock", () -> config.scrollLock, v -> config.scrollLock = v, List.of()));
-        cards.add(new ModuleCard("Block Outline", () -> config.blockOutline, v -> config.blockOutline = v, List.of(
+        cards.add(new ModuleCard("Scroll Lock", "Gameplay", () -> config.scrollLock, v -> config.scrollLock = v, List.of()));
+        cards.add(new ModuleCard("Block Outline", "Visual", () -> config.blockOutline, v -> config.blockOutline = v, List.of(
                 new Setting.Cycle("Mode", () -> config.outlineMode.name(), () -> {
                     EtudeConfig.OutlineMode[] values = EtudeConfig.OutlineMode.values();
                     config.outlineMode = values[(config.outlineMode.ordinal() + 1) % values.length];
@@ -75,10 +82,10 @@ public final class EtudeGui {
                 new Setting.Slider("Overlay Opacity %", 0, 100,
                         () -> config.overlayOpacity, v -> config.overlayOpacity = v),
                 new Setting.Toggle("RGB", () -> config.outlineRgb, v -> config.outlineRgb = v))));
-        cards.add(new ModuleCard("Discord RPC", () -> config.discordRpc, v -> config.discordRpc = v, List.of(
+        cards.add(new ModuleCard("Discord RPC", "Other", () -> config.discordRpc, v -> config.discordRpc = v, List.of(
                 new Setting.Toggle("Show Server", () -> config.showServer, v -> config.showServer = v),
                 new Setting.Toggle("Show Username", () -> config.showUsername, v -> config.showUsername = v))));
-        cards.add(new ModuleCard("Crosshair", () -> config.crosshair, v -> config.crosshair = v, List.of(
+        cards.add(new ModuleCard("Crosshair", "Visual", () -> config.crosshair, v -> config.crosshair = v, List.of(
                 new Setting.Slider("Size", 1, 15, () -> config.crosshairSize, v -> config.crosshairSize = v),
                 new Setting.Slider("Gap", 0, 10, () -> config.crosshairGap, v -> config.crosshairGap = v),
                 new Setting.Slider("Thickness", 1, 5, () -> config.crosshairThickness,
@@ -93,7 +100,7 @@ public final class EtudeGui {
                 colorCycle("Enemy Color", () -> config.crosshairEnemyColor, v -> config.crosshairEnemyColor = v),
                 colorCycle("Neutral Color", () -> config.crosshairNeutralColor,
                         v -> config.crosshairNeutralColor = v))));
-        cards.add(new ModuleCard("Logo", () -> config.logoStyle != EtudeConfig.LogoStyle.DISABLED,
+        cards.add(new ModuleCard("Logo", "Visual", () -> config.logoStyle != EtudeConfig.LogoStyle.DISABLED,
                 v -> config.logoStyle = v ? EtudeConfig.LogoStyle.DEFAULT : EtudeConfig.LogoStyle.DISABLED,
                 List.of(new Setting.Cycle("Style", () -> config.logoStyle.name(), () -> {
                     EtudeConfig.LogoStyle[] values = EtudeConfig.LogoStyle.values();
@@ -119,7 +126,7 @@ public final class EtudeGui {
         });
     }
 
-    private ModuleCard moduleCard(String name, EtudeConfig.Module module, List<Setting> extra) {
+    private ModuleCard moduleCard(String name, String category, EtudeConfig.Module module, List<Setting> extra) {
         List<Setting> settings = new ArrayList<>();
         settings.add(new Setting.Cycle("Anchor", () -> module.anchor.name(), () -> {
             Anchor[] values = Anchor.values();
@@ -129,7 +136,7 @@ public final class EtudeGui {
         settings.add(new Setting.Slider("Offset Y", -500, 500, () -> module.offsetY, v -> module.offsetY = v));
         settings.add(new Setting.Slider("Scale %", 50, 200, () -> module.scale, v -> module.scale = v));
         settings.addAll(extra);
-        return new ModuleCard(name, () -> module.enabled, v -> module.enabled = v, settings);
+        return new ModuleCard(name, category, () -> module.enabled, v -> module.enabled = v, settings);
     }
 
     private List<Setting> generalSettings(EtudeConfig config) {
@@ -160,8 +167,47 @@ public final class EtudeGui {
         int settingsW = 170;
         int gridW = panelW - settingsW - 44;
         int cardW = (gridW - 8) / 2;
-        return new Layout(panelX, panelY, panelW, panelH, panelX + 12, panelY + 62,
+        return new Layout(panelX, panelY, panelW, panelH, panelX + 12, panelY + 84,
                 cardW, 34, panelX + panelW - settingsW - 12, settingsW);
+    }
+
+    private List<ModuleCard> visibleCards(EtudeConfig config) {
+        List<ModuleCard> result = new ArrayList<>();
+        for (ModuleCard card : cards(config)) {
+            boolean match = switch (FILTERS[filter]) {
+                case "Favorites" -> config.favorites.contains(card.name);
+                case "On" -> card.enabled.getAsBoolean();
+                case "Off" -> !card.enabled.getAsBoolean();
+                case "All" -> true;
+                default -> card.category.equals(FILTERS[filter]);
+            };
+            if (match && card.name.toLowerCase().contains(search.toLowerCase())) {
+                result.add(card);
+            }
+        }
+        return result;
+    }
+
+    public void scroll(double amount) {
+        scroll = Math.max(0, scroll + (amount < 0 ? 1 : -1));
+    }
+
+    public boolean type(char c) {
+        if (!searchFocused || c < 32) {
+            return false;
+        }
+        search += c;
+        scroll = 0;
+        return true;
+    }
+
+    public boolean backspace() {
+        if (!searchFocused || search.isEmpty()) {
+            return searchFocused;
+        }
+        search = search.substring(0, search.length() - 1);
+        scroll = 0;
+        return true;
     }
 
     public void render(Canvas canvas, int mouseX, int mouseY) {
@@ -200,7 +246,7 @@ public final class EtudeGui {
         if (tab == 2) {
             int sx = layout.gridX;
             int sw = layout.panelW - 24;
-            canvas.fill(sx, layout.gridY, sw, layout.panelH - 74, BG);
+            canvas.fill(sx, layout.gridY, sw, layout.panelH - 96, BG);
             canvas.text("Profiles", sx + 10, layout.gridY + 8, TEXT, false);
             int rowY = layout.gridY + 28;
             for (String name : EtudeConfig.profileNames()) {
@@ -227,34 +273,63 @@ public final class EtudeGui {
         if (tab == 1) {
             int sx = layout.gridX;
             int sw = layout.panelW - 24;
-            canvas.fill(sx, layout.gridY, sw, layout.panelH - 74, BG);
+            canvas.fill(sx, layout.gridY, sw, layout.panelH - 96, BG);
             canvas.text("General", sx + 10, layout.gridY + 8, TEXT, false);
             renderSettings(canvas, generalSettings(config), sx, layout.gridY + 28, sw);
             return;
         }
-        for (int i = 0; i < cards.size(); i++) {
-            ModuleCard card = cards.get(i);
+        int filterX = layout.panelX + 12;
+        for (int i = 0; i < FILTERS.length; i++) {
+            int w = canvas.textWidth(FILTERS[i]) + 10;
+            canvas.fill(filterX, layout.panelY + 56, w, 16, i == filter ? PANEL_HOVER : BG);
+            canvas.text(FILTERS[i], filterX + 5, layout.panelY + 60, i == filter ? TEXT : MUTED, false);
+            filterX += w + 4;
+        }
+        int searchW = 104;
+        int searchX = layout.panelX + layout.panelW - 12 - searchW;
+        canvas.fill(searchX, layout.panelY + 34, searchW, 18, BG);
+        canvas.fill(searchX, layout.panelY + 34, searchW, 1, searchFocused ? ACCENT : BORDER);
+        String searchText = search.isEmpty() ? "Search..." : search + (searchFocused ? "_" : "");
+        canvas.text(searchText, searchX + 6, layout.panelY + 39, search.isEmpty() ? MUTED : TEXT, false);
+
+        List<ModuleCard> visible = visibleCards(config);
+        int rows = Math.max(1, (layout.panelH - 96) / (layout.cardH + 8));
+        int maxScroll = Math.max(0, (visible.size() + 1) / 2 - rows);
+        scroll = Math.min(scroll, maxScroll);
+        for (int i = 0; i < visible.size(); i++) {
+            int row = i / 2 - scroll;
+            if (row < 0 || row >= rows) {
+                continue;
+            }
+            ModuleCard card = visible.get(i);
             int x = layout.gridX + (i % 2) * (layout.cardW + 8);
-            int y = layout.gridY + (i / 2) * (layout.cardH + 8);
+            int y = layout.gridY + row * (layout.cardH + 8);
+            boolean isSelected = card.name.equals(selectedName);
             boolean hovered = hover(mouseX, mouseY, x, y, layout.cardW, layout.cardH);
-            canvas.fill(x, y, layout.cardW, layout.cardH, hovered || i == selected ? PANEL_HOVER : BG);
-            canvas.fill(x, y, layout.cardW, 1, i == selected ? ACCENT : BORDER);
+            canvas.fill(x, y, layout.cardW, layout.cardH, hovered || isSelected ? PANEL_HOVER : BG);
+            canvas.fill(x, y, layout.cardW, 1, isSelected ? ACCENT : BORDER);
             canvas.text(card.name, x + 8, y + 8, TEXT, false);
             canvas.text(card.enabled.getAsBoolean() ? "ON" : "OFF", x + 8, y + 20,
                     card.enabled.getAsBoolean() ? TEXT : MUTED, false);
+            boolean favorite = config.favorites.contains(card.name);
+            canvas.text("*", x + layout.cardW - 42, y + 8, favorite ? 0xFFFFD040 : MUTED, false);
             int toggleX = x + layout.cardW - 30;
             canvas.fill(toggleX, y + 10, 22, 12, card.enabled.getAsBoolean() ? ACCENT : OFF);
             int knobX = card.enabled.getAsBoolean() ? toggleX + 12 : toggleX + 2;
             canvas.fill(knobX, y + 12, 8, 8, card.enabled.getAsBoolean() ? BG : TEXT);
         }
+        if (visible.isEmpty()) {
+            canvas.text("No modules", layout.gridX + 8, layout.gridY + 8, MUTED, false);
+        }
 
-        ModuleCard current = cards.get(Math.min(selected, cards.size() - 1));
+        ModuleCard current = cards.stream().filter(c -> c.name.equals(selectedName))
+                .findFirst().orElse(cards.get(0));
         int sx = layout.settingsX;
         int sy = layout.gridY;
-        canvas.fill(sx, sy, layout.settingsW, layout.panelH - 74, BG);
+        canvas.fill(sx, sy, layout.settingsW, layout.panelH - 96, BG);
         canvas.text(current.name, sx + 10, sy + 8, TEXT, false);
         renderSettings(canvas, current.settings, sx, sy + 28, layout.settingsW);
-        String hint = "Right-click a card to toggle";
+        String hint = "Right-click: toggle  *: favorite  Scroll: list";
         canvas.text(hint, layout.panelX + 12, layout.panelY + layout.panelH - 16, MUTED, false);
     }
 
@@ -338,20 +413,52 @@ public final class EtudeGui {
             return clickSettings(config, generalSettings(config), layout.gridX,
                     layout.gridY + 28, layout.panelW - 24, mouseX, mouseY);
         }
-        for (int i = 0; i < cards.size(); i++) {
+        int filterX = layout.panelX + 12;
+        for (int i = 0; i < FILTERS.length; i++) {
+            int w = canvas.textWidth(FILTERS[i]) + 10;
+            if (hover((int) mouseX, (int) mouseY, filterX, layout.panelY + 56, w, 16)) {
+                filter = i;
+                scroll = 0;
+                return true;
+            }
+            filterX += w + 4;
+        }
+        int searchW = 104;
+        int searchX = layout.panelX + layout.panelW - 12 - searchW;
+        if (hover((int) mouseX, (int) mouseY, searchX, layout.panelY + 34, searchW, 18)) {
+            searchFocused = true;
+            return true;
+        }
+        searchFocused = false;
+        List<ModuleCard> visible = visibleCards(config);
+        int rows = Math.max(1, (layout.panelH - 96) / (layout.cardH + 8));
+        for (int i = 0; i < visible.size(); i++) {
+            int row = i / 2 - scroll;
+            if (row < 0 || row >= rows) {
+                continue;
+            }
             int x = layout.gridX + (i % 2) * (layout.cardW + 8);
-            int y = layout.gridY + (i / 2) * (layout.cardH + 8);
+            int y = layout.gridY + row * (layout.cardH + 8);
             if (hover((int) mouseX, (int) mouseY, x, y, layout.cardW, layout.cardH)) {
-                selected = i;
-                if (button == 1) {
-                    ModuleCard card = cards.get(i);
-                    card.setEnabled.accept(!card.enabled.getAsBoolean());
+                ModuleCard card = visible.get(i);
+                if (hover((int) mouseX, (int) mouseY, x + layout.cardW - 46, y + 4, 14, 14)) {
+                    if (!config.favorites.remove(card.name)) {
+                        config.favorites.add(card.name);
+                    }
                     config.save();
+                    return true;
                 }
+                selectedName = card.name;
+                config.lastModule = card.name;
+                if (button == 1) {
+                    card.setEnabled.accept(!card.enabled.getAsBoolean());
+                }
+                config.save();
                 return true;
             }
         }
-        ModuleCard current = cards.get(Math.min(selected, cards.size() - 1));
+        ModuleCard current = cards.stream().filter(c -> c.name.equals(selectedName))
+                .findFirst().orElse(cards.get(0));
         return clickSettings(config, current.settings, layout.settingsX,
                 layout.gridY + 28, layout.settingsW, mouseX, mouseY);
     }
