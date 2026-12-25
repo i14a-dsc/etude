@@ -64,6 +64,11 @@ public final class EtudeConfigScreen {
                 .setDefaultValue(defaults.checkUpdates)
                 .setSaveConsumer(value -> config.checkUpdates = value)
                 .build());
+        general.addEntry(entries.startEnumSelector(Component.translatable("etude.config.update_channel"),
+                        EtudeConfig.UpdateChannel.class, config.updateChannel)
+                .setDefaultValue(defaults.updateChannel)
+                .setSaveConsumer(value -> config.updateChannel = value)
+                .build());
         general.addEntry(entries.startStrField(Component.translatable("etude.config.update_url"), config.updateUrl)
                 .setDefaultValue(defaults.updateUrl)
                 .setSaveConsumer(value -> config.updateUrl = value)

@@ -26,6 +26,10 @@ public class EtudeConfig {
         BRIGHTNESS, NIGHT_VISION
     }
 
+    public enum UpdateChannel {
+        INDEV, BETA, RELEASE
+    }
+
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static EtudeConfig instance;
     private static String activeProfile = "Default";
@@ -84,6 +88,7 @@ public class EtudeConfig {
     public LogoStyle logoStyle = LogoStyle.DEFAULT;
     public boolean checkUpdates = true;
     public String updateUrl = "https://etude.i14a.workers.dev/version.json";
+    public UpdateChannel updateChannel = UpdateChannel.INDEV;
     public String ignoredVersion = "";
 
     public static EtudeConfig get() {
@@ -182,6 +187,7 @@ public class EtudeConfig {
         if (loaded.guiStyle == null) loaded.guiStyle = defaults.guiStyle;
         if (loaded.crosshairMode == null) loaded.crosshairMode = defaults.crosshairMode;
         if (loaded.fullbrightMode == null) loaded.fullbrightMode = defaults.fullbrightMode;
+        if (loaded.updateChannel == null) loaded.updateChannel = defaults.updateChannel;
         for (Module module : new Module[]{loaded.keystrokes, loaded.fps, loaded.ping,
                 loaded.coords, loaded.armor, loaded.effects}) {
             if (module.anchor == null) module.anchor = Anchor.TOP_LEFT;

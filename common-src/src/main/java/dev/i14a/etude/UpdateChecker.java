@@ -29,7 +29,9 @@ public final class UpdateChecker {
         }
         checked = true;
         HttpClient client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
-        HttpRequest request = HttpRequest.newBuilder(URI.create(config.updateUrl))
+        String channel = config.updateChannel.name().toLowerCase();
+        String requestUrl = config.updateUrl.replace("version.json", "version-" + channel + ".json");
+        HttpRequest request = HttpRequest.newBuilder(URI.create(requestUrl))
                 .timeout(Duration.ofSeconds(10))
                 .header("User-Agent", "Etude/" + EtudeMod.VERSION)
                 .GET()
@@ -66,7 +68,18 @@ public final class UpdateChecker {
                 return x > y;
             }
         }
-        return false;
+        return channelRank(candidate) > channelRank(current);
+    }
+
+    private static int channelRank(String version) {
+        String v = version.toLowerCase();
+        if (v.contains("-indev")) {
+            return 0;
+        }
+        if (v.contains("-beta")) {
+            return 1;
+        }
+        return 2;
     }
 
     private static int[] parse(String version) {
