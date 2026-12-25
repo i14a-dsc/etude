@@ -39,7 +39,7 @@ public class EtudeConfig {
     }
 
     public enum HitSound {
-        NONE, ORB, HIT, ANVIL, BELL, PLING
+        NONE, ORB, HIT, ANVIL, BELL, PLING, CUSTOM
     }
 
     public enum WeatherLock {

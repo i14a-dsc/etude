@@ -470,13 +470,45 @@ public final class VersionShim {
                         (random.nextDouble() - 0.5) * 0.2);
             }
         }
+        if (target instanceof net.minecraft.world.entity.LivingEntity living) {
+            pendingHit = living;
+            pendingHealth = living.getHealth();
+            pendingTicks = 10;
+        }
+    }
+
+    private static net.minecraft.world.entity.LivingEntity pendingHit;
+    private static float pendingHealth;
+    private static int pendingTicks;
+
+    public static void tickHitWatch() {
+        if (pendingHit == null) {
+            return;
+        }
+        EtudeConfig config = EtudeConfig.get();
+        Minecraft minecraft = Minecraft.getInstance();
+        if (pendingHit.getHealth() < pendingHealth || pendingHit.isDeadOrDying()) {
+            playHitSound(config, minecraft);
+            pendingHit = null;
+            return;
+        }
+        if (--pendingTicks <= 0) {
+            pendingHit = null;
+        }
+    }
+
+    private static void playHitSound(EtudeConfig config, Minecraft minecraft) {
+        if (config.hitSound == EtudeConfig.HitSound.CUSTOM) {
+            dev.i14a.etude.CustomHitSound.play();
+            return;
+        }
         String soundId = switch (config.hitSound) {
             case ORB -> "entity.experience_orb.pickup";
             case HIT -> "entity.player.attack.strong";
             case ANVIL -> "block.anvil.land";
             case BELL -> "block.bell.use";
             case PLING -> "block.note_block.pling";
-            case NONE -> null;
+            case NONE, CUSTOM -> null;
         };
         if (soundId != null) {
             var sound = net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT
