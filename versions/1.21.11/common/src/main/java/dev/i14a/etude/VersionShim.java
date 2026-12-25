@@ -25,6 +25,13 @@ public final class VersionShim {
     public static void registerScreenOverlay(EtudeHud hud) {
         ClientGuiEvent.RENDER_POST.register((screen, graphics, mouseX, mouseY, delta) ->
                 hud.renderScreenOverlay(new GraphicsCanvas(graphics)));
+        dev.architectury.event.events.client.ClientRawInputEvent.MOUSE_CLICKED_PRE.register(
+                (minecraft, button, action) -> {
+                    if (button.button() == 0 && action == 1) {
+                        leftClicked = true;
+                    }
+                    return dev.architectury.event.EventResult.pass();
+                });
     }
 
     public static KeyMapping createKeyMapping(String name) {
@@ -170,8 +177,12 @@ public final class VersionShim {
                 / Math.max(1, minecraft.getWindow().getScreenHeight()));
     }
 
+    private static volatile boolean leftClicked;
+
     public static boolean leftMouseDown() {
-        return Minecraft.getInstance().mouseHandler.isLeftPressed();
+        boolean clicked = leftClicked;
+        leftClicked = false;
+        return clicked;
     }
 
     public static void showUpdateScreen(String version, String url) {
