@@ -165,6 +165,7 @@ public final class EtudeGui {
         cards.add(moduleCard("Reach / Combo", "HUD", config.reachCombo, List.of()));
         cards.add(moduleCard("Item Counter", "HUD", config.itemCounter, List.of()));
         cards.add(moduleCard("Play Time", "HUD", config.playTime, List.of()));
+        cards.add(new ModuleCard("Elytra HUD", "HUD", () -> config.elytraHud, v -> config.elytraHud = v, List.of()));
         cards.add(new ModuleCard("Viewmodel", "Visual", () -> config.viewmodel, v -> config.viewmodel = v,
                 List.of(new Setting.Slider("Offset X", -100, 100, () -> config.viewmodelX, v -> config.viewmodelX = v),
                         new Setting.Slider("Offset Y", -100, 100, () -> config.viewmodelY, v -> config.viewmodelY = v),

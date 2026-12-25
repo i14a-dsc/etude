@@ -250,6 +250,9 @@ public final class EtudeHud {
                     seconds / 3600, seconds / 60 % 60, seconds % 60);
             renderLines(canvas, config, config.playTime, List.of(line));
         }
+        if (config.elytraHud && minecraft.player.isFallFlying()) {
+            renderElytra(canvas, minecraft);
+        }
         if (config.armor.enabled) {
             renderArmor(canvas, config, minecraft);
         }
@@ -446,6 +449,27 @@ public final class EtudeHud {
             case BOTTOM_LEFT, BOTTOM_RIGHT -> canvas.height() - MARGIN - scaledHeight + module.offsetY;
         };
         return new int[]{x, y};
+    }
+
+    private void renderElytra(Canvas canvas, Minecraft minecraft) {
+        int centerX = canvas.width() / 2;
+        int centerY = canvas.height() / 2;
+        int x = centerX + 40;
+        float pitch = minecraft.player.getXRot();
+        for (int angle = -60; angle <= 60; angle += 15) {
+            int y = centerY + Math.round((angle - pitch) * 1.5f);
+            if (y < centerY - 60 || y > centerY + 60) {
+                continue;
+            }
+            int w = angle == 0 ? 24 : 14;
+            int color = angle == 0 ? 0xFF40FF60 : 0xAAFFFFFF;
+            canvas.fill(x, y, w, 1, color);
+            canvas.text(Integer.toString(-angle), x + w + 3, y - 4, color, false);
+        }
+        canvas.fill(x - 6, centerY - 1, 6, 2, 0xFFFFD040);
+        String info = String.format("Y %.0f  %.1f m/s", minecraft.player.getY(),
+                minecraft.player.getDeltaMovement().length() * 20);
+        canvas.text(info, x, centerY + 68, 0xFFFFFFFF, false);
     }
 
     private void renderKeystrokes(Canvas canvas, EtudeConfig config, Minecraft minecraft) {
