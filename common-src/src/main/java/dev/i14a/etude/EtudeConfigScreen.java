@@ -28,6 +28,11 @@ public final class EtudeConfigScreen {
                 .setDefaultValue(defaults.fullbright)
                 .setSaveConsumer(value -> config.fullbright = value)
                 .build());
+        general.addEntry(entries.startEnumSelector(Component.translatable("etude.config.logo_style"),
+                        EtudeConfig.LogoStyle.class, config.logoStyle)
+                .setDefaultValue(defaults.logoStyle)
+                .setSaveConsumer(value -> config.logoStyle = value)
+                .build());
         general.addEntry(entries.startBooleanToggle(Component.translatable("etude.config.check_updates"), config.checkUpdates)
                 .setDefaultValue(defaults.checkUpdates)
                 .setSaveConsumer(value -> config.checkUpdates = value)

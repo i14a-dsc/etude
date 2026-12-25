@@ -25,6 +25,31 @@ public final class EtudeHud {
     private record Box(KeyMapping mapping, String label, int x, int y, int w, int h, Deque<Long> clicks) {
     }
 
+
+    public void renderScreenOverlay(Canvas canvas) {
+        EtudeConfig config = EtudeConfig.get();
+        if (config.enabled) {
+            renderLogo(canvas, config);
+        }
+    }
+
+    private void renderLogo(Canvas canvas, EtudeConfig config) {
+        switch (config.logoStyle) {
+            case DEFAULT -> {
+                int x = canvas.width() - 8 - 82;
+                canvas.logo(x, 8, 82, 20);
+                String version = "v" + EtudeMod.VERSION;
+                canvas.text(version, x + (82 - canvas.textWidth(version)) / 2, 30, 0xFF9A9AA5, true);
+            }
+            case MINIMUM -> {
+                String text = "Etude v" + EtudeMod.VERSION;
+                canvas.text(text, canvas.width() - 4 - canvas.textWidth(text), 4, 0x88F2F2F5, true);
+            }
+            case DISABLED -> {
+            }
+        }
+    }
+
     public void render(Canvas canvas) {
         EtudeConfig config = EtudeConfig.get();
         Minecraft minecraft = Minecraft.getInstance();
@@ -47,6 +72,7 @@ public final class EtudeHud {
         if (config.armor.enabled) {
             renderArmor(canvas, config, minecraft);
         }
+        renderLogo(canvas, config);
         if (config.effects.enabled) {
             renderLines(canvas, config, config.effects, VersionShim.effectLines());
         }

@@ -21,6 +21,11 @@ public final class VersionShim {
         ClientGuiEvent.RENDER_HUD.register((graphics, delta) -> hud.render(new GraphicsCanvas(graphics)));
     }
 
+    public static void registerScreenOverlay(EtudeHud hud) {
+        ClientGuiEvent.RENDER_POST.register((screen, graphics, mouseX, mouseY, delta) ->
+                hud.renderScreenOverlay(new GraphicsCanvas(graphics)));
+    }
+
     public static KeyMapping createKeyMapping(String name) {
         return new KeyMapping(name, InputConstants.Type.KEYBOARD, InputConstants.UNKNOWN.getValue(),
                 CATEGORY);
@@ -190,6 +195,11 @@ public final class VersionShim {
             graphics.text(Minecraft.getInstance().font, text, x, y, argb, shadow);
         }
         public int textWidth(String text) { return Minecraft.getInstance().font.width(text); }
+        public void logo(int x, int y, int width, int height) {
+            graphics.blitSprite(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED,
+                    net.minecraft.resources.Identifier.fromNamespaceAndPath("etude", "logo"),
+                    x, y, width, height);
+        }
         public void item(net.minecraft.world.item.ItemStack stack, int x, int y) {
             graphics.item(stack, x, y);
             graphics.itemDecorations(Minecraft.getInstance().font, stack, x, y);

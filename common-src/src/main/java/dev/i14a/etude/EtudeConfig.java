@@ -10,6 +10,10 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 public class EtudeConfig {
+    public enum LogoStyle {
+        DEFAULT, MINIMUM, DISABLED
+    }
+
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static EtudeConfig instance;
 
@@ -46,6 +50,7 @@ public class EtudeConfig {
     public int textColor = 0xFFFFFF;
     public boolean textShadow = true;
     public boolean fullbright = false;
+    public LogoStyle logoStyle = LogoStyle.DEFAULT;
     public boolean checkUpdates = true;
     public String updateUrl = "https://etude.i14a.workers.dev/version.json";
     public String ignoredVersion = "";

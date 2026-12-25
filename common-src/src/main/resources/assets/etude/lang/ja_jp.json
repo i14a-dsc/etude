@@ -30,5 +30,6 @@
   "etude.anchor.bottom_left": "左下",
   "etude.anchor.bottom_right": "右下",
   "key.etude.fullbright": "Fullbright切替",
-  "etude.config.fullbright": "Fullbright"
+  "etude.config.fullbright": "Fullbright",
+  "etude.config.logo_style": "ロゴ表示"
 }

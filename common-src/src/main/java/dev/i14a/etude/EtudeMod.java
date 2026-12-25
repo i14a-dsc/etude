@@ -9,7 +9,7 @@ import org.slf4j.LoggerFactory;
 
 public final class EtudeMod {
     public static final String MOD_ID = "etude";
-    public static final String VERSION = "1.2.0";
+    public static final String VERSION = "1.3.0";
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
     private static KeyMapping openConfigKey;
@@ -30,7 +30,9 @@ public final class EtudeMod {
         KeyMappingRegistry.register(toggleKey);
         KeyMappingRegistry.register(fullbrightKey);
         healKeyMappings();
-        VersionShim.registerHud(new EtudeHud());
+        EtudeHud hud = new EtudeHud();
+        VersionShim.registerHud(hud);
+        VersionShim.registerScreenOverlay(hud);
         ClientTickEvent.CLIENT_POST.register(EtudeMod::tick);
         UpdateChecker.checkAsync();
     }

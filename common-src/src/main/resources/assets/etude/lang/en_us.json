@@ -30,5 +30,6 @@
   "etude.anchor.bottom_left": "Bottom Left",
   "etude.anchor.bottom_right": "Bottom Right",
   "key.etude.fullbright": "Toggle Fullbright",
-  "etude.config.fullbright": "Fullbright"
+  "etude.config.fullbright": "Fullbright",
+  "etude.config.logo_style": "Logo Style"
 }
