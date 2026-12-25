@@ -156,7 +156,7 @@ public final class EtudeGui {
                         new Setting.Cycle("Hit Sound", () -> config.hitSound.name(), () -> {
                             EtudeConfig.HitSound[] values = EtudeConfig.HitSound.values();
                             config.hitSound = values[(config.hitSound.ordinal() + 1) % values.length];
-                        })));
+                        }))));
         cards.add(moduleCard("Reach / Combo", "HUD", config.reachCombo, List.of()));
         cards.add(moduleCard("Item Counter", "HUD", config.itemCounter, List.of()));
         cards.add(new ModuleCard("Viewmodel", "Visual", () -> config.viewmodel, v -> config.viewmodel = v,

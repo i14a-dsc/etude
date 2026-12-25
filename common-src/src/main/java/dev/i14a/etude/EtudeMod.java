@@ -9,7 +9,7 @@ import org.slf4j.LoggerFactory;
 
 public final class EtudeMod {
     public static final String MOD_ID = "etude";
-    public static final String VERSION = "0.1.32-indev";
+    public static final String VERSION = "0.1.33-indev";
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
     private static KeyMapping openConfigKey;
@@ -32,6 +32,7 @@ public final class EtudeMod {
         KeyMappingRegistry.register(fullbrightKey);
         KeyMappingRegistry.register(profileKey);
         healKeyMappings();
+        VersionShim.registerHitParticle();
         EtudeHud hud = new EtudeHud();
         VersionShim.registerHud(hud);
         VersionShim.registerScreenOverlay(hud);
@@ -90,6 +91,7 @@ public final class EtudeMod {
 
     private static void tick(Minecraft minecraft) {
         healKeyMappings();
+        VersionShim.registerHitParticle();
         while (openConfigKey.consumeClick()) {
             VersionShim.setScreen(VersionShim.openConfig(VersionShim.currentScreen()));
         }

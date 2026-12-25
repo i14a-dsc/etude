@@ -415,6 +415,7 @@ public final class VersionShim {
                 case FLAME -> net.minecraft.core.particles.ParticleTypes.FLAME;
                 case NOTE -> net.minecraft.core.particles.ParticleTypes.NOTE;
                 case TOTEM -> net.minecraft.core.particles.ParticleTypes.TOTEM_OF_UNDYING;
+                case CUSTOM -> net.minecraft.core.particles.ParticleTypes.CRIT;
             };
             java.util.Random random = new java.util.Random();
             for (int i = 0; i < config.hitParticleCount; i++) {
@@ -504,5 +505,8 @@ public final class VersionShim {
         }
         lines.add("Totem: " + totems);
         return lines;
+    }
+
+    public static void registerHitParticle() {
     }
 }

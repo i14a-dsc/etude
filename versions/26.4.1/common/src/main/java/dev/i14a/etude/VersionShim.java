@@ -459,6 +459,7 @@ public final class VersionShim {
                 case FLAME -> net.minecraft.core.particles.ParticleTypes.FLAME;
                 case NOTE -> net.minecraft.core.particles.ParticleTypes.NOTE;
                 case TOTEM -> net.minecraft.core.particles.ParticleTypes.TOTEM_OF_UNDYING;
+                case CUSTOM -> customHitParticle();
             };
             java.util.Random random = new java.util.Random();
             for (int i = 0; i < config.hitParticleCount; i++) {
@@ -548,5 +549,22 @@ public final class VersionShim {
         }
         lines.add("Totem: " + totems);
         return lines;
+    }
+
+    private static net.minecraft.core.particles.SimpleParticleType hitParticleType;
+
+    public static void registerHitParticle() {
+        var register = dev.architectury.registry.registries.DeferredRegister.create(
+                "etude", net.minecraft.core.registries.Registries.PARTICLE_TYPE);
+        var supplier = register.register("hit",
+                HitParticle.Type::new);
+        register.register();
+        dev.architectury.registry.client.particle.ParticleProviderRegistry.register(
+                supplier, HitParticle.Provider::new);
+        hitParticleType = supplier.get();
+    }
+
+    public static net.minecraft.core.particles.ParticleOptions customHitParticle() {
+        return hitParticleType;
     }
 }

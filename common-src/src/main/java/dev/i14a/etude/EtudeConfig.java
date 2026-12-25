@@ -35,7 +35,7 @@ public class EtudeConfig {
     }
 
     public enum HitParticleType {
-        DUST, HEART, CRIT, ENCHANTED_HIT, FLAME, NOTE, TOTEM
+        DUST, HEART, CRIT, ENCHANTED_HIT, FLAME, NOTE, TOTEM, CUSTOM
     }
 
     public enum HitSound {
