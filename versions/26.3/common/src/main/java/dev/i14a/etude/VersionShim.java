@@ -390,7 +390,7 @@ public final class VersionShim {
         var style = stroke == 0
                 ? net.minecraft.gizmos.GizmoStyle.fill(fill)
                 : net.minecraft.gizmos.GizmoStyle.strokeAndFill(stroke, 2.0f, fill);
-        net.minecraft.gizmos.Gizmos.cuboid(box, style).persistForMillis(60);
+        net.minecraft.gizmos.Gizmos.cuboid(box, style);
     }
 
     private static int rgbColor() {
