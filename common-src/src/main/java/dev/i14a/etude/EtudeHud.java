@@ -63,11 +63,84 @@ public final class EtudeHud {
         }
     }
 
+    private long toastShownAt;
+    private boolean toastDismissed;
+    private boolean toastMouseWasDown;
+
     public void renderScreenOverlay(Canvas canvas) {
         EtudeConfig config = EtudeConfig.get();
         if (config.enabled) {
             renderLogo(canvas, config);
         }
+        renderUpdateToast(canvas);
+    }
+
+    private void renderUpdateToast(Canvas canvas) {
+        UpdateChecker.Update update = UpdateChecker.available();
+        if (update == null || toastDismissed
+                || update.version().equals(EtudeConfig.get().ignoredVersion)) {
+            return;
+        }
+        long now = System.currentTimeMillis();
+        if (toastShownAt == 0) {
+            toastShownAt = now;
+        }
+        float progress = Math.min(1.0f, (now - toastShownAt) / 350.0f);
+        float eased = 1.0f - (1.0f - progress) * (1.0f - progress);
+        int w = 308;
+        int h = 66;
+        int x = (canvas.width() - w) / 2;
+        int y = Math.round(-h - 4 + (h + 12) * eased);
+        int mouseX = VersionShim.mouseX();
+        int mouseY = VersionShim.mouseY();
+        boolean down = VersionShim.leftMouseDown();
+        boolean clicked = down && !toastMouseWasDown;
+        toastMouseWasDown = down;
+
+        canvas.fill(x - 1, y - 1, w + 2, h + 2, 0xFF3A3A44);
+        canvas.fill(x, y, w, h, 0xF214141A);
+        canvas.logo(x + 10, y + 8, 66, 16);
+        canvas.text("ETUDE", x + 86, y + 8, 0xFFFFFFFF, false);
+        canvas.text("Etude is outdated! v" + update.version() + " available",
+                x + 86, y + 20, 0xFFD8D8E0, false);
+        canvas.text("Current version: v" + EtudeMod.VERSION, x + 86, y + 31, 0xFF9A9AA5, false);
+
+        int closeX = x + w - 18;
+        int closeY = y + 6;
+        boolean closeHover = hover(mouseX, mouseY, closeX, closeY, 12, 12);
+        canvas.text("x", closeX + 3, closeY + 2, closeHover ? 0xFFFFFFFF : 0xFF9A9AA5, false);
+
+        int buttonY = y + h - 20;
+        int updateX = x + 86;
+        int updateW = 72;
+        int ignoreX = updateX + updateW + 8;
+        int ignoreW = 72;
+        boolean updateHover = hover(mouseX, mouseY, updateX, buttonY, updateW, 14);
+        boolean ignoreHover = hover(mouseX, mouseY, ignoreX, buttonY, ignoreW, 14);
+        canvas.fill(updateX, buttonY, updateW, 14, updateHover ? 0xFF3E6AE0 : 0xFF2E52B8);
+        canvas.text("UPDATE", updateX + (updateW - canvas.textWidth("UPDATE")) / 2, buttonY + 3,
+                0xFFFFFFFF, false);
+        canvas.fill(ignoreX, buttonY, ignoreW, 14, ignoreHover ? 0xFF34343E : 0xFF26262E);
+        canvas.text("IGNORE", ignoreX + (ignoreW - canvas.textWidth("IGNORE")) / 2, buttonY + 3,
+                0xFFD8D8E0, false);
+
+        if (clicked && progress >= 1.0f) {
+            if (closeHover) {
+                toastDismissed = true;
+            } else if (updateHover) {
+                VersionShim.openUrl(update.url());
+                toastDismissed = true;
+            } else if (ignoreHover) {
+                EtudeConfig config = EtudeConfig.get();
+                config.ignoredVersion = update.version();
+                config.save();
+                toastDismissed = true;
+            }
+        }
+    }
+
+    private static boolean hover(int mouseX, int mouseY, int x, int y, int w, int h) {
+        return mouseX >= x && mouseX < x + w && mouseY >= y && mouseY < y + h;
     }
 
     private void renderLogo(Canvas canvas, EtudeConfig config) {

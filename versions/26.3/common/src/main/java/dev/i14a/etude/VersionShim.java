@@ -151,6 +151,26 @@ public final class VersionShim {
         return currentScreen() instanceof net.minecraft.client.gui.screens.TitleScreen;
     }
 
+    public static void openUrl(String url) {
+        try { java.awt.Desktop.getDesktop().browse(java.net.URI.create(url)); } catch (Exception ignored) { }
+    }
+
+    public static int mouseX() {
+        var minecraft = Minecraft.getInstance();
+        return (int) (minecraft.mouseHandler.xpos() * minecraft.getWindow().getGuiScaledWidth()
+                / Math.max(1, minecraft.getWindow().getScreenWidth()));
+    }
+
+    public static int mouseY() {
+        var minecraft = Minecraft.getInstance();
+        return (int) (minecraft.mouseHandler.ypos() * minecraft.getWindow().getGuiScaledHeight()
+                / Math.max(1, minecraft.getWindow().getScreenHeight()));
+    }
+
+    public static boolean leftMouseDown() {
+        return Minecraft.getInstance().mouseHandler.isLeftPressed();
+    }
+
     public static void showUpdateScreen(String version, String url) {
         setScreen(new UpdateScreen(version, url, currentScreen()));
     }
@@ -192,9 +212,9 @@ public final class VersionShim {
         public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
             graphics.fill(0, 0, width, height, 0xC00B0B10);
             graphics.centeredText(this.font, "Etude " + version + " is available",
-                    this.width / 2, this.height / 2 - 40, 0xFFFFFF);
+                    this.width / 2, this.height / 2 - 40, 0xFFFFFFFF);
             graphics.centeredText(this.font, "Current version: " + EtudeMod.VERSION,
-                    this.width / 2, this.height / 2 - 26, 0xAAAAAA);
+                    this.width / 2, this.height / 2 - 26, 0xFFAAAAAA);
             super.extractRenderState(graphics, mouseX, mouseY, partialTick);
         }
 

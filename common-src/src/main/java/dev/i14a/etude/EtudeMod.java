@@ -9,7 +9,7 @@ import org.slf4j.LoggerFactory;
 
 public final class EtudeMod {
     public static final String MOD_ID = "etude";
-    public static final String VERSION = "1.8.2";
+    public static final String VERSION = "1.9.0";
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
     private static KeyMapping openConfigKey;
@@ -17,7 +17,6 @@ public final class EtudeMod {
     private static KeyMapping fullbrightKey;
     private static KeyMapping profileKey;
     private static Double savedGamma;
-    private static boolean updateShown;
 
     private EtudeMod() {
     }
@@ -105,11 +104,5 @@ public final class EtudeMod {
             VersionShim.actionBar("Etude profile: " + name);
         }
         applyFullbright(minecraft);
-        UpdateChecker.Update update = UpdateChecker.available();
-        if (update != null && !updateShown && VersionShim.isTitleScreen()
-                && !update.version().equals(EtudeConfig.get().ignoredVersion)) {
-            updateShown = true;
-            VersionShim.showUpdateScreen(update.version(), update.url());
-        }
     }
 }
