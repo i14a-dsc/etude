@@ -188,6 +188,10 @@ public final class VersionShim {
             graphics.drawString(Minecraft.getInstance().font, text, x, y, argb, shadow);
         }
         public int textWidth(String text) { return Minecraft.getInstance().font.width(text); }
+        public void effectIcon(String effectPath, int x, int y, int size) {
+            graphics.blitSprite(net.minecraft.resources.ResourceLocation.withDefaultNamespace("mob_effect/" + effectPath),
+                    x, y, size, size);
+        }
         public void logo(int x, int y, int width, int height) {
             graphics.blit(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("etude", "textures/gui/logo.png"),
                     x, y, 0.0f, 0.0f, width, height, 660, 160);

@@ -11,6 +11,8 @@ public interface Canvas {
 
     int textWidth(String text);
 
+    void effectIcon(String effectPath, int x, int y, int size);
+
     void logo(int x, int y, int width, int height);
 
     void item(net.minecraft.world.item.ItemStack stack, int x, int y);

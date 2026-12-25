@@ -73,7 +73,7 @@ public final class EtudeHud {
             renderArmor(canvas, config, minecraft);
         }
         if (config.effects.enabled) {
-            renderLines(canvas, config, config.effects, VersionShim.effectLines());
+            renderEffects(canvas, config, minecraft);
         }
     }
 
@@ -163,6 +163,61 @@ public final class EtudeHud {
     }
 
 
+
+
+    private void renderEffects(Canvas canvas, EtudeConfig config, Minecraft minecraft) {
+        var player = minecraft.player;
+        java.util.List<String> icons = new java.util.ArrayList<>();
+        java.util.List<String> strengths = new java.util.ArrayList<>();
+        java.util.List<String> times = new java.util.ArrayList<>();
+        for (var effect : player.getActiveEffects()) {
+            var key = net.minecraft.core.registries.BuiltInRegistries.MOB_EFFECT
+                    .getKey(effect.getEffect().value());
+            icons.add(key == null ? "" : key.getPath());
+            strengths.add(Integer.toString(effect.getAmplifier() + 1));
+            if (effect.getDuration() < 0 || effect.isInfiniteDuration()) {
+                times.add("\u221e");
+            } else {
+                int seconds = effect.getDuration() / 20;
+                if (seconds > 99 * 60) {
+                    times.add("+99m");
+                } else {
+                    times.add(String.format("%d:%02d", seconds / 60, seconds % 60));
+                }
+            }
+        }
+        if (icons.isEmpty()) {
+            return;
+        }
+        int boxWidth = 44;
+        int boxHeight = 34;
+        int gap = 2;
+        int width = icons.size() * boxWidth + (icons.size() - 1) * gap;
+        int[] origin = origin(canvas, config.effects, width, boxHeight);
+        canvas.push();
+        canvas.translate(origin[0], origin[1]);
+        canvas.scale(config.effects.scale / 100.0f);
+        boolean right = config.effects.anchor == Anchor.TOP_RIGHT || config.effects.anchor == Anchor.BOTTOM_RIGHT;
+        for (int i = 0; i < icons.size(); i++) {
+            int index = right ? icons.size() - 1 - i : i;
+            int x = i * (boxWidth + gap);
+            if (config.background) {
+                canvas.fill(x, 0, boxWidth, boxHeight, backgroundColor(config));
+            }
+            canvas.fill(x, 0, boxWidth, 1, 0xFF55555F);
+            canvas.fill(x, boxHeight - 1, boxWidth, 1, 0xFF55555F);
+            canvas.fill(x, 0, 1, boxHeight, 0xFF55555F);
+            canvas.fill(x + boxWidth - 1, 0, 1, boxHeight, 0xFF55555F);
+            if (!icons.get(index).isEmpty()) {
+                canvas.effectIcon(icons.get(index), x + (boxWidth - 18) / 2, 2, 18);
+            }
+            canvas.text(strengths.get(index), x + 3, boxHeight - 11, config.textColor, config.textShadow);
+            String time = times.get(index);
+            canvas.text(time, x + boxWidth - 3 - canvas.textWidth(time), boxHeight - 11,
+                    config.textColor, config.textShadow);
+        }
+        canvas.pop();
+    }
 
     private void renderLines(Canvas canvas, EtudeConfig config, EtudeConfig.Module module, List<String> lines) {
         if (lines.isEmpty()) {
