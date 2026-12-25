@@ -17,13 +17,15 @@ public abstract class VisualMixin {
         }
     }
 
-    @Inject(method = "preparePostEffects", at = @At("HEAD"), require = 0)
-    private void etude$postEffects(java.util.List<net.minecraft.resources.Identifier> effects,
-                                   CallbackInfo ci) {
+    @org.spongepowered.asm.mixin.injection.ModifyVariable(
+            method = "preparePostEffects", at = @At("HEAD"), argsOnly = true, require = 0)
+    private java.util.List<net.minecraft.resources.Identifier> etude$postEffects(
+            java.util.List<net.minecraft.resources.Identifier> original) {
         EtudeConfig config = EtudeConfig.get();
-        if (!config.enabled) {
-            return;
+        if (!config.enabled || (!config.saturation && !config.motionBlur)) {
+            return original;
         }
+        java.util.List<net.minecraft.resources.Identifier> effects = new java.util.ArrayList<>(original);
         if (config.saturation) {
             int amount = Math.round(config.saturationAmount / 25.0f) * 25;
             effects.add(net.minecraft.resources.Identifier.fromNamespaceAndPath(
@@ -37,5 +39,6 @@ public abstract class VisualMixin {
             effects.add(net.minecraft.resources.Identifier.fromNamespaceAndPath(
                     "etude", "motion_blur_" + strength));
         }
+        return effects;
     }
 }
