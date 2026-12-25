@@ -85,44 +85,55 @@ public final class EtudeHud {
         if (toastShownAt == 0) {
             toastShownAt = now;
         }
-        float progress = Math.min(1.0f, (now - toastShownAt) / 350.0f);
-        float eased = 1.0f - (1.0f - progress) * (1.0f - progress);
-        int w = 308;
-        int h = 66;
+        float progress = Math.min(1.0f, (now - toastShownAt) / 450.0f);
+        float eased = 1.0f - (float) Math.pow(1.0f - progress, 3);
+        int alpha = Math.round(255 * Math.min(1.0f, progress * 1.6f));
+        int w = 344;
+        int h = 84;
         int x = (canvas.width() - w) / 2;
-        int y = Math.round(-h - 4 + (h + 12) * eased);
+        int y = Math.round(-h - 6 + (h + 16) * eased);
         int mouseX = VersionShim.mouseX();
         int mouseY = VersionShim.mouseY();
         boolean down = VersionShim.leftMouseDown();
         boolean clicked = down && !toastMouseWasDown;
         toastMouseWasDown = down;
 
-        canvas.fill(x - 1, y - 1, w + 2, h + 2, 0xFF3A3A44);
-        canvas.fill(x, y, w, h, 0xF214141A);
-        canvas.logo(x + 10, y + 8, 66, 16);
-        canvas.text("ETUDE", x + 86, y + 8, 0xFFFFFFFF, false);
-        canvas.text("Etude is outdated! v" + update.version() + " available",
-                x + 86, y + 20, 0xFFD8D8E0, false);
-        canvas.text("Current version: v" + EtudeMod.VERSION, x + 86, y + 31, 0xFF9A9AA5, false);
+        roundedRect(canvas, x, y, w, h, 20, withAlpha(0x2B2320, alpha));
+        // app icon circle
+        int iconX = x + 14;
+        int iconY = y + 14;
+        roundedRect(canvas, iconX, iconY, 28, 28, 14, withAlpha(0x4A3A34, alpha));
+        canvas.text("E", iconX + (28 - canvas.textWidth("E")) / 2, iconY + 10,
+                withAlpha(0xFFB59D, alpha), false);
+        int textX = x + 54;
+        canvas.text("Etude \u2022 now", textX, y + 12, withAlpha(0xCFC4BE, alpha), false);
+        canvas.text("Etude is outdated!", textX, y + 25, withAlpha(0xFFFFFF, alpha), false);
+        canvas.text("v" + update.version() + " is available (current v" + EtudeMod.VERSION + ")",
+                textX, y + 37, withAlpha(0xE8DED9, alpha), false);
 
-        int closeX = x + w - 18;
-        int closeY = y + 6;
-        boolean closeHover = hover(mouseX, mouseY, closeX, closeY, 12, 12);
-        canvas.text("x", closeX + 3, closeY + 2, closeHover ? 0xFFFFFFFF : 0xFF9A9AA5, false);
+        int closeX = x + w - 26;
+        int closeY = y + 10;
+        boolean closeHover = hover(mouseX, mouseY, closeX, closeY, 16, 16);
+        roundedRect(canvas, closeX, closeY, 16, 16, 8,
+                withAlpha(closeHover ? 0x5A4A44 : 0x3D322E, alpha));
+        canvas.text("x", closeX + (16 - canvas.textWidth("x")) / 2, closeY + 4,
+                withAlpha(0xE8DED9, alpha), false);
 
-        int buttonY = y + h - 20;
-        int updateX = x + 86;
-        int updateW = 72;
-        int ignoreX = updateX + updateW + 8;
-        int ignoreW = 72;
-        boolean updateHover = hover(mouseX, mouseY, updateX, buttonY, updateW, 14);
-        boolean ignoreHover = hover(mouseX, mouseY, ignoreX, buttonY, ignoreW, 14);
-        canvas.fill(updateX, buttonY, updateW, 14, updateHover ? 0xFF3E6AE0 : 0xFF2E52B8);
-        canvas.text("UPDATE", updateX + (updateW - canvas.textWidth("UPDATE")) / 2, buttonY + 3,
-                0xFFFFFFFF, false);
-        canvas.fill(ignoreX, buttonY, ignoreW, 14, ignoreHover ? 0xFF34343E : 0xFF26262E);
-        canvas.text("IGNORE", ignoreX + (ignoreW - canvas.textWidth("IGNORE")) / 2, buttonY + 3,
-                0xFFD8D8E0, false);
+        int actionY = y + h - 24;
+        int updateX = textX;
+        int updateW = canvas.textWidth("UPDATE") + 16;
+        int ignoreX = updateX + updateW + 6;
+        int ignoreW = canvas.textWidth("IGNORE") + 16;
+        boolean updateHover = hover(mouseX, mouseY, updateX, actionY, updateW, 18);
+        boolean ignoreHover = hover(mouseX, mouseY, ignoreX, actionY, ignoreW, 18);
+        if (updateHover) {
+            roundedRect(canvas, updateX, actionY, updateW, 18, 9, withAlpha(0x453630, alpha));
+        }
+        if (ignoreHover) {
+            roundedRect(canvas, ignoreX, actionY, ignoreW, 18, 9, withAlpha(0x453630, alpha));
+        }
+        canvas.text("UPDATE", updateX + 8, actionY + 5, withAlpha(0xFFB59D, alpha), false);
+        canvas.text("IGNORE", ignoreX + 8, actionY + 5, withAlpha(0xFFB59D, alpha), false);
 
         if (clicked && progress >= 1.0f) {
             if (closeHover) {
@@ -136,6 +147,21 @@ public final class EtudeHud {
                 config.save();
                 toastDismissed = true;
             }
+        }
+    }
+
+    private static int withAlpha(int rgb, int alpha) {
+        return (alpha << 24) | (rgb & 0xFFFFFF);
+    }
+
+    private static void roundedRect(Canvas canvas, int x, int y, int w, int h, int radius, int argb) {
+        int r = Math.min(radius, Math.min(w, h) / 2);
+        canvas.fill(x + r, y, w - 2 * r, h, argb);
+        canvas.fill(x, y + r, w, h - 2 * r, argb);
+        for (int i = 0; i < r; i++) {
+            int inset = r - (int) Math.round(Math.sqrt((double) r * r - (double) (r - i - 1) * (r - i - 1)));
+            canvas.fill(x + inset, y + i, w - 2 * inset, 1, argb);
+            canvas.fill(x + inset, y + h - 1 - i, w - 2 * inset, 1, argb);
         }
     }
 
