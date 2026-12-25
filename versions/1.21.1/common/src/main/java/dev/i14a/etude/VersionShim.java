@@ -154,6 +154,25 @@ public final class VersionShim {
         return currentScreen() instanceof net.minecraft.client.gui.screens.TitleScreen;
     }
 
+    private static boolean nightVisionApplied;
+
+    public static void applyNightVision(Minecraft minecraft, boolean enabled) {
+        var player = minecraft.player;
+        if (player == null) {
+            nightVisionApplied = false;
+            return;
+        }
+        if (enabled) {
+            player.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                    net.minecraft.world.effect.MobEffects.NIGHT_VISION,
+                    net.minecraft.world.effect.MobEffectInstance.INFINITE_DURATION, 0, false, false, false));
+            nightVisionApplied = true;
+        } else if (nightVisionApplied) {
+            player.removeEffect(net.minecraft.world.effect.MobEffects.NIGHT_VISION);
+            nightVisionApplied = false;
+        }
+    }
+
     public static void openUrl(String url) {
         net.minecraft.client.gui.screens.ConfirmLinkScreen.confirmLinkNow(
                 currentScreen(), java.net.URI.create(url));

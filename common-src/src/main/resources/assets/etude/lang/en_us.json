@@ -46,5 +46,6 @@
   "etude.config.crosshair_mode": "Mode (Normal/Bow/Gun)",
   "etude.config.crosshair_color": "Color",
   "etude.config.crosshair_enemy_color": "Enemy Color",
-  "etude.config.crosshair_neutral_color": "Neutral Color"
+  "etude.config.crosshair_neutral_color": "Neutral Color",
+  "etude.config.fullbright_mode": "Fullbright Mode"
 }

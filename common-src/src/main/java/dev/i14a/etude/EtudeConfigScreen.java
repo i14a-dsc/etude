@@ -45,6 +45,11 @@ public final class EtudeConfigScreen {
                 .setDefaultValue(defaults.fullbright)
                 .setSaveConsumer(value -> config.fullbright = value)
                 .build());
+        general.addEntry(entries.startEnumSelector(Component.translatable("etude.config.fullbright_mode"),
+                        EtudeConfig.FullbrightMode.class, config.fullbrightMode)
+                .setDefaultValue(defaults.fullbrightMode)
+                .setSaveConsumer(value -> config.fullbrightMode = value)
+                .build());
         general.addEntry(entries.startEnumSelector(Component.translatable("etude.config.logo_style"),
                         EtudeConfig.LogoStyle.class, config.logoStyle)
                 .setDefaultValue(defaults.logoStyle)

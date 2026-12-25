@@ -55,7 +55,11 @@ public final class EtudeGui {
         cards.add(moduleCard("Coordinates", config.coords, List.of()));
         cards.add(moduleCard("Armor", config.armor, List.of()));
         cards.add(moduleCard("Effects", config.effects, List.of()));
-        cards.add(new ModuleCard("Fullbright", () -> config.fullbright, v -> config.fullbright = v, List.of()));
+        cards.add(new ModuleCard("Fullbright", () -> config.fullbright, v -> config.fullbright = v, List.of(
+                new Setting.Cycle("Mode", () -> config.fullbrightMode.name(), () -> {
+                    EtudeConfig.FullbrightMode[] values = EtudeConfig.FullbrightMode.values();
+                    config.fullbrightMode = values[(config.fullbrightMode.ordinal() + 1) % values.length];
+                }))));
         cards.add(new ModuleCard("Scroll Lock", () -> config.scrollLock, v -> config.scrollLock = v, List.of()));
         cards.add(new ModuleCard("Crosshair", () -> config.crosshair, v -> config.crosshair = v, List.of(
                 new Setting.Slider("Size", 1, 15, () -> config.crosshairSize, v -> config.crosshairSize = v),

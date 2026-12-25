@@ -46,5 +46,6 @@
   "etude.config.crosshair_mode": "モード（通常/弓/銃）",
   "etude.config.crosshair_color": "通常色",
   "etude.config.crosshair_enemy_color": "敵の色",
-  "etude.config.crosshair_neutral_color": "中立の色"
+  "etude.config.crosshair_neutral_color": "中立の色",
+  "etude.config.fullbright_mode": "Fullbrightモード"
 }

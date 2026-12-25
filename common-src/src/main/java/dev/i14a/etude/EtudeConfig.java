@@ -22,6 +22,10 @@ public class EtudeConfig {
         NORMAL, BOW, GUN
     }
 
+    public enum FullbrightMode {
+        BRIGHTNESS, NIGHT_VISION
+    }
+
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static EtudeConfig instance;
     private static String activeProfile = "Default";
@@ -65,6 +69,7 @@ public class EtudeConfig {
     public int textColor = 0xFFFFFF;
     public boolean textShadow = true;
     public boolean fullbright = false;
+    public FullbrightMode fullbrightMode = FullbrightMode.BRIGHTNESS;
     public boolean scrollLock = false;
     public boolean crosshair = false;
     public int crosshairSize = 5;
@@ -176,6 +181,7 @@ public class EtudeConfig {
         if (loaded.logoStyle == null) loaded.logoStyle = defaults.logoStyle;
         if (loaded.guiStyle == null) loaded.guiStyle = defaults.guiStyle;
         if (loaded.crosshairMode == null) loaded.crosshairMode = defaults.crosshairMode;
+        if (loaded.fullbrightMode == null) loaded.fullbrightMode = defaults.fullbrightMode;
         for (Module module : new Module[]{loaded.keystrokes, loaded.fps, loaded.ping,
                 loaded.coords, loaded.armor, loaded.effects}) {
             if (module.anchor == null) module.anchor = Anchor.TOP_LEFT;

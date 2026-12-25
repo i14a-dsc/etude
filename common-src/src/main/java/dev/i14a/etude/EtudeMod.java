@@ -9,7 +9,7 @@ import org.slf4j.LoggerFactory;
 
 public final class EtudeMod {
     public static final String MOD_ID = "etude";
-    public static final String VERSION = "1.9.7";
+    public static final String VERSION = "1.10.0";
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
     private static KeyMapping openConfigKey;
@@ -48,7 +48,10 @@ public final class EtudeMod {
 
     private static void applyFullbright(Minecraft minecraft) {
         var gamma = minecraft.options.gamma();
-        if (EtudeConfig.get().fullbright) {
+        boolean nightVision = EtudeConfig.get().fullbright
+                && EtudeConfig.get().fullbrightMode == EtudeConfig.FullbrightMode.NIGHT_VISION;
+        VersionShim.applyNightVision(minecraft, nightVision);
+        if (EtudeConfig.get().fullbright && !nightVision) {
             if (savedGamma == null) {
                 savedGamma = gamma.get();
             }
