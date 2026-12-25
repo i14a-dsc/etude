@@ -48,5 +48,6 @@
   "etude.config.crosshair_enemy_color": "Enemy Color",
   "etude.config.crosshair_neutral_color": "Neutral Color",
   "etude.config.fullbright_mode": "Fullbright Mode",
-  "etude.config.update_channel": "Update Channel"
+  "etude.config.update_channel": "Update Channel",
+  "etude.config.module.server_stats": "Server Stats"
 }

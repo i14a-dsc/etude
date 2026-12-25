@@ -62,6 +62,7 @@ public class EtudeConfig {
     public Module keystrokes = new Module(true, Anchor.BOTTOM_LEFT, 0, 0);
     public Module fps = new Module(true, Anchor.TOP_LEFT, 0, 0);
     public Module ping = new Module(true, Anchor.TOP_LEFT, 0, 14);
+    public Module serverStats = new Module(false, Anchor.TOP_LEFT, 0, 28);
     public Module coords = new Module(true, Anchor.TOP_LEFT, 0, 28);
     public Module armor = new Module(true, Anchor.BOTTOM_RIGHT, 0, 0);
     public Module effects = new Module(true, Anchor.TOP_RIGHT, 0, 0);

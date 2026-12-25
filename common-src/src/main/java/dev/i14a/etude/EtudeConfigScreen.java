@@ -136,6 +136,7 @@ public final class EtudeConfigScreen {
         });
         addModule(builder, entries, "fps", config.fps, defaults.fps, null);
         addModule(builder, entries, "ping", config.ping, defaults.ping, null);
+        addModule(builder, entries, "server_stats", config.serverStats, defaults.serverStats, null);
         addModule(builder, entries, "coords", config.coords, defaults.coords, null);
         addModule(builder, entries, "armor", config.armor, defaults.armor, null);
         addModule(builder, entries, "effects", config.effects, defaults.effects, null);

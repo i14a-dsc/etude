@@ -53,6 +53,7 @@ public final class EtudeGui {
                 new Setting.Toggle("Jump", () -> config.showJump, v -> config.showJump = v))));
         cards.add(moduleCard("FPS", config.fps, List.of()));
         cards.add(moduleCard("Ping", config.ping, List.of()));
+        cards.add(moduleCard("Server Stats", config.serverStats, List.of()));
         cards.add(moduleCard("Coordinates", config.coords, List.of()));
         cards.add(moduleCard("Armor", config.armor, List.of()));
         cards.add(moduleCard("Effects", config.effects, List.of()));

@@ -225,6 +225,12 @@ public final class EtudeHud {
             int ping = VersionShim.ping();
             renderLines(canvas, config, config.ping, List.of(ping < 0 ? "- ms" : ping + " ms"));
         }
+        if (config.serverStats.enabled) {
+            double tps = ServerStats.tps();
+            String line = tps < 0 ? "TPS: -  MSPT: -"
+                    : String.format("TPS: %.1f  MSPT: %.1f", tps, ServerStats.mspt());
+            renderLines(canvas, config, config.serverStats, List.of(line));
+        }
         if (config.coords.enabled) {
             renderLines(canvas, config, config.coords, List.of(VersionShim.coordsLine()));
         }
