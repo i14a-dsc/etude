@@ -438,6 +438,9 @@ public final class EtudeGui {
         int sy = layout.gridY;
         canvas.fill(sx, sy, layout.settingsW, layout.panelH - 96, BG);
         canvas.text(current.name, sx + 10, sy + 8, TEXT, false);
+        if (current.name.equals("FOV")) {
+            canvas.text("May interfere with Zoom mods", sx + 10, sy + 18, 0xFFFFD040, false);
+        }
         renderSettings(canvas, current.settings, sx, sy + 28, layout.settingsW, layout.panelH - 124);
         String hint = "Right-click: toggle  *: favorite  Scroll: list";
         canvas.text(hint, layout.panelX + 12, layout.panelY + layout.panelH - 16, MUTED, false);
