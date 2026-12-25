@@ -142,8 +142,10 @@ public final class EtudeGui {
                                 v -> config.particlesMobDeath = v),
                         new Setting.Toggle("Critical", () -> config.particlesCritical,
                                 v -> config.particlesCritical = v),
-                        new Setting.Toggle("Mace", () -> config.particlesMace, v -> config.particlesMace = v),
-                        new Setting.Toggle("Hit Particle", () -> config.hitParticle, v -> config.hitParticle = v),
+                        new Setting.Toggle("Mace", () -> config.particlesMace, v -> config.particlesMace = v))));
+        cards.add(new ModuleCard("Custom Hit", "Gameplay", () -> config.hitParticle,
+                v -> config.hitParticle = v, List.of(
+                        
                         new Setting.Cycle("Hit Texture", () -> config.hitParticleType.name(), () -> {
                             EtudeConfig.HitParticleType[] values = EtudeConfig.HitParticleType.values();
                             config.hitParticleType = values[(config.hitParticleType.ordinal() + 1) % values.length];
@@ -154,7 +156,7 @@ public final class EtudeGui {
                         new Setting.Cycle("Hit Sound", () -> config.hitSound.name(), () -> {
                             EtudeConfig.HitSound[] values = EtudeConfig.HitSound.values();
                             config.hitSound = values[(config.hitSound.ordinal() + 1) % values.length];
-                        }))));
+                        })));
         cards.add(moduleCard("Reach / Combo", "HUD", config.reachCombo, List.of()));
         cards.add(moduleCard("Item Counter", "HUD", config.itemCounter, List.of()));
         cards.add(new ModuleCard("Viewmodel", "Visual", () -> config.viewmodel, v -> config.viewmodel = v,

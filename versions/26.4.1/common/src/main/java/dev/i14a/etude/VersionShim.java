@@ -447,7 +447,7 @@ public final class VersionShim {
     public static void hitEffects(net.minecraft.world.entity.Entity target) {
         EtudeConfig config = EtudeConfig.get();
         Minecraft minecraft = Minecraft.getInstance();
-        if (!config.enabled || !config.particles || minecraft.level == null) {
+        if (!config.enabled || minecraft.level == null) {
             return;
         }
         if (config.hitParticle) {
