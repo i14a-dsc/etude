@@ -378,7 +378,7 @@ public final class VersionShim {
         int stroke;
         int fill;
         if (config.outlineMode == EtudeConfig.OutlineMode.BEDROCK) {
-            stroke = 0xFFFFFFFF;
+            stroke = 0;
             fill = 0x59FFFFFF;
         } else {
             int outline = config.outlineRgb ? rgbColor() : config.outlineColor;
@@ -387,8 +387,10 @@ public final class VersionShim {
             fill = (config.overlayOpacity * 255 / 100 << 24) | (overlay & 0xFFFFFF);
         }
         var box = new net.minecraft.world.phys.AABB(hit.getBlockPos()).inflate(0.002);
-        net.minecraft.gizmos.Gizmos.cuboid(box,
-                net.minecraft.gizmos.GizmoStyle.strokeAndFill(stroke, 2.0f, fill)).persistForMillis(60);
+        var style = stroke == 0
+                ? net.minecraft.gizmos.GizmoStyle.fill(fill)
+                : net.minecraft.gizmos.GizmoStyle.strokeAndFill(stroke, 2.0f, fill);
+        net.minecraft.gizmos.Gizmos.cuboid(box, style).persistForMillis(60);
     }
 
     private static int rgbColor() {
