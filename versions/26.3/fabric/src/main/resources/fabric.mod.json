@@ -5,7 +5,7 @@
   "name": "Etude",
   "description": "A clean HUD mod: keystrokes, FPS, ping, coordinates, armor and effects HUD modules.",
   "authors": [
-    "i14a"
+    "i14a-dsc"
   ],
   "license": "MIT",
   "environment": "client",
