@@ -31,5 +31,10 @@
   "icon": "assets/etude/icon.png",
   "mixins": [
     "etude.mixins.json"
-  ]
+  ],
+  "contact": {
+    "homepage": "https://github.com/i14a-dsc/etude",
+    "sources": "https://github.com/i14a-dsc/etude",
+    "issues": "https://github.com/i14a-dsc/etude/issues"
+  }
 }

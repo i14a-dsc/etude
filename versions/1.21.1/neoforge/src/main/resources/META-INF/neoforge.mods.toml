@@ -9,6 +9,8 @@ displayName="Etude"
 description='''A clean HUD mod: keystrokes, FPS, ping, coordinates, armor and effects HUD modules.'''
 authors="i14a"
 logoFile="assets/etude/icon.png"
+displayURL="https://github.com/i14a-dsc/etude"
+issueTrackerURL="https://github.com/i14a-dsc/etude/issues"
 
 [[dependencies.etude]]
     modId="neoforge"
