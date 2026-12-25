@@ -29,7 +29,10 @@ public final class UpdateChecker {
         }
         checked = true;
         HttpClient client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
-        String channel = config.updateChannel.name().toLowerCase();
+        String channel = config.updateChannel == EtudeConfig.UpdateChannel.AUTO
+                ? (EtudeMod.VERSION.contains("-indev") ? "indev"
+                        : EtudeMod.VERSION.contains("-beta") ? "beta" : "release")
+                : config.updateChannel.name().toLowerCase();
         String requestUrl = config.updateUrl.replace("version.json", "version-" + channel + ".json");
         HttpRequest request = HttpRequest.newBuilder(URI.create(requestUrl))
                 .timeout(Duration.ofSeconds(10))

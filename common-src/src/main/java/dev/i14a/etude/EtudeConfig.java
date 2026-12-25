@@ -27,7 +27,7 @@ public class EtudeConfig {
     }
 
     public enum UpdateChannel {
-        INDEV, BETA, RELEASE
+        AUTO, INDEV, BETA, RELEASE
     }
 
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
@@ -88,7 +88,7 @@ public class EtudeConfig {
     public LogoStyle logoStyle = LogoStyle.DEFAULT;
     public boolean checkUpdates = true;
     public String updateUrl = "https://etude.i14a.workers.dev/version.json";
-    public UpdateChannel updateChannel = UpdateChannel.INDEV;
+    public UpdateChannel updateChannel = UpdateChannel.AUTO;
     public String ignoredVersion = "";
 
     public static EtudeConfig get() {
