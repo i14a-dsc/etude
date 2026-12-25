@@ -104,6 +104,11 @@ public final class VersionShim {
 
 
 
+    public static float attackStrength() {
+        var player = Minecraft.getInstance().player;
+        return player == null ? 1.0f : player.getAttackStrengthScale(0.0f);
+    }
+
     public static void actionBar(String text) {
         Minecraft.getInstance().gui.hud.setOverlayMessage(
                 net.minecraft.network.chat.Component.literal(text), false);

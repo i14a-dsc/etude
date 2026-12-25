@@ -44,6 +44,15 @@ public final class EtudeHud {
         canvas.fill(centerX + gap, centerY - offset, size, thickness, color);
         canvas.fill(centerX - offset, centerY - gap - size, thickness, size, color);
         canvas.fill(centerX - offset, centerY + gap, thickness, size, color);
+        float strength = VersionShim.attackStrength();
+        if (strength < 1.0f) {
+            int barWidth = 16;
+            int barX = centerX - barWidth / 2;
+            int barY = centerY + gap + size + 4;
+            canvas.fill(barX - 1, barY - 1, barWidth + 2, 4, outline);
+            canvas.fill(barX, barY, barWidth, 2, 0xFF55555F);
+            canvas.fill(barX, barY, Math.round(barWidth * strength), 2, color);
+        }
     }
 
     public void renderScreenOverlay(Canvas canvas) {
@@ -231,10 +240,10 @@ public final class EtudeHud {
             if (!icons.get(index).isEmpty()) {
                 canvas.effectIcon(icons.get(index), x + (boxWidth - 18) / 2, 2, 18);
             }
-            canvas.text(strengths.get(index), x + 3, boxHeight - 11, config.textColor, config.textShadow);
+            canvas.text(strengths.get(index), x + 3, boxHeight - 11, (0xFF000000 | (config.textColor & 0xFFFFFF)), config.textShadow);
             String time = times.get(index);
             canvas.text(time, x + boxWidth - 3 - canvas.textWidth(time), boxHeight - 11,
-                    config.textColor, config.textShadow);
+                    (0xFF000000 | (config.textColor & 0xFFFFFF)), config.textShadow);
         }
         canvas.pop();
     }

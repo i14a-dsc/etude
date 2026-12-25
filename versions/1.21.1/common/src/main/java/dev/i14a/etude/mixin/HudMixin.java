@@ -18,4 +18,11 @@ public abstract class HudMixin {
             ci.cancel();
         }
     }
+    @Inject(method = "renderEffects", at = @At("HEAD"), cancellable = true)
+    private void etude$hideVanillaEffects(net.minecraft.client.gui.GuiGraphics graphics, net.minecraft.client.DeltaTracker delta, CallbackInfo ci) {
+        EtudeConfig config = EtudeConfig.get();
+        if (config.enabled && config.effects.enabled) {
+            ci.cancel();
+        }
+    }
 }
