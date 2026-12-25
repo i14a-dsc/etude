@@ -11,7 +11,7 @@ public abstract class MouseHandlerMixin {
     @Inject(method = "onButton", at = @At("HEAD"))
     private void etude$noteClick(long window, net.minecraft.client.input.MouseButtonInfo button,
                                  int action, CallbackInfo ci) {
-        if (button.button() == 0 && action == 1) {
+        if (button.isLeftMouse() && action == 1) {
             VersionShim.noteLeftClick();
         }
     }

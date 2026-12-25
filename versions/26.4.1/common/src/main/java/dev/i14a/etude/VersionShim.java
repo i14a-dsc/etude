@@ -159,7 +159,8 @@ public final class VersionShim {
     }
 
     public static void openUrl(String url) {
-        try { java.awt.Desktop.getDesktop().browse(java.net.URI.create(url)); } catch (Exception ignored) { }
+        net.minecraft.client.gui.screens.ConfirmLinkScreen.confirmLinkNow(
+                currentScreen(), java.net.URI.create(url));
     }
 
     public static int mouseX() {
@@ -206,7 +207,12 @@ public final class VersionShim {
             int y = this.height / 2;
             addRenderableWidget(net.minecraft.client.gui.components.Button.builder(
                     net.minecraft.network.chat.Component.literal("Download"), button -> {
-                        try { java.awt.Desktop.getDesktop().browse(java.net.URI.create(url)); } catch (Exception ignored) { }
+                        try {
+            new ProcessBuilder("xdg-open", url).start();
+        } catch (Exception e) {
+            try { java.awt.Desktop.getDesktop().browse(java.net.URI.create(url)); }
+            catch (Exception e2) { EtudeMod.LOGGER.warn("Etude failed to open {}", url, e2); }
+        }
                         onClose();
                     }).bounds(centerX - 155, y, 100, 20).build());
             addRenderableWidget(net.minecraft.client.gui.components.Button.builder(

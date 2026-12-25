@@ -162,7 +162,8 @@ public final class VersionShim {
     }
 
     public static void openUrl(String url) {
-        net.minecraft.util.Util.getPlatform().openUri(url);
+        net.minecraft.client.gui.screens.ConfirmLinkScreen.confirmLinkNow(
+                currentScreen(), java.net.URI.create(url));
     }
 
     public static int mouseX() {

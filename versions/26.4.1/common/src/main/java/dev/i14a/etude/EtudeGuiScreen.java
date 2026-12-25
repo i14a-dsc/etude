@@ -26,7 +26,8 @@ public final class EtudeGuiScreen extends Screen {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        return gui.click(VersionShim.canvas(null), event.x(), event.y(), event.button())
+        return gui.click(VersionShim.canvas(null), event.x(), event.y(),
+                        event.button() == 1 ? 0 : event.button() == 3 ? 1 : 2)
                 || super.mouseClicked(event, doubleClick);
     }
 
