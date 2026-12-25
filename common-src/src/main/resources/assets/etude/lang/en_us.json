@@ -39,5 +39,6 @@
   "etude.config.crosshair": "Centered Crosshair",
   "etude.config.crosshair_size": "Crosshair Size",
   "etude.config.crosshair_gap": "Crosshair Gap",
-  "etude.config.crosshair_thickness": "Crosshair Thickness"
+  "etude.config.crosshair_thickness": "Crosshair Thickness",
+  "etude.config.category.crosshair": "Crosshair"
 }
