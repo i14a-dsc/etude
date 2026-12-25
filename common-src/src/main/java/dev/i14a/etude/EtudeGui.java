@@ -140,6 +140,11 @@ public final class EtudeGui {
         canvas.logo(layout.panelX + 12, layout.panelY + 10, 62, 15);
         String profile = "Profile: " + EtudeConfig.activeProfile();
         canvas.text(profile, layout.panelX + 84, layout.panelY + 14, MUTED, false);
+        if (UpdateChecker.available() != null) {
+            String outdated = "outdated [!] v" + UpdateChecker.available().version() + " available";
+            canvas.text(outdated, layout.panelX + 84 + canvas.textWidth(profile) + 12,
+                    layout.panelY + 14, 0xFFFFD040, false);
+        }
         String cloth = "Cloth Config";
         int clothX = layout.panelX + layout.panelW - 12 - canvas.textWidth(cloth);
         canvas.text(cloth, clothX, layout.panelY + 14,

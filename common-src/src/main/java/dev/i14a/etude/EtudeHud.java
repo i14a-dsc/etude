@@ -75,11 +75,11 @@ public final class EtudeHud {
             case DEFAULT -> {
                 int x = canvas.width() - 8 - 82;
                 canvas.logo(x, 8, 82, 20);
-                String version = "v" + EtudeMod.VERSION;
+                String version = "v" + EtudeMod.VERSION + (UpdateChecker.available() != null ? " [!]" : "");
                 canvas.text(version, x + (82 - canvas.textWidth(version)) / 2, 30, 0xFF9A9AA5, true);
             }
             case MINIMUM -> {
-                String text = "Etude v" + EtudeMod.VERSION;
+                String text = "Etude v" + EtudeMod.VERSION + (UpdateChecker.available() != null ? " [!]" : "");
                 canvas.text(text, canvas.width() - 4 - canvas.textWidth(text), 4, 0x88F2F2F5, true);
             }
             case DISABLED -> {
