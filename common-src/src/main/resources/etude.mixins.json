@@ -10,7 +10,8 @@
     "FogMixin",
     "OverlayMixin",
     "VisualMixin",
-    "FireMixin"
+    "FireMixin",
+    "ParticleMixin"
   ],
   "injectors": {
     "defaultRequire": 1

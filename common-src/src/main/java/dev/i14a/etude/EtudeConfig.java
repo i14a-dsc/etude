@@ -119,6 +119,12 @@ public class EtudeConfig {
     public boolean lowFire = true;
     public int lowFireOffset = 35;
     public boolean noFire = false;
+    public boolean particles = false;
+    public boolean particlesCrystal = true;
+    public boolean particlesSword = true;
+    public boolean particlesFall = true;
+    public boolean particlesSmp = true;
+    public boolean particlesBiome = true;
     public boolean discordRpc = true;
     public boolean showServer = true;
     public boolean showUsername = true;

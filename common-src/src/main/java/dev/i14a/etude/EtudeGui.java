@@ -130,6 +130,14 @@ public final class EtudeGui {
                         new Setting.Slider("Low Fire Offset %", 0, 100,
                                 () -> config.lowFireOffset, v -> config.lowFireOffset = v),
                         new Setting.Toggle("No Fire", () -> config.noFire, v -> config.noFire = v))));
+        cards.add(new ModuleCard("Particles", "Visual", () -> config.particles, v -> config.particles = v,
+                List.of(new Setting.Toggle("Crystal PvP", () -> config.particlesCrystal,
+                                v -> config.particlesCrystal = v),
+                        new Setting.Toggle("Sword", () -> config.particlesSword, v -> config.particlesSword = v),
+                        new Setting.Toggle("Fall / Splash", () -> config.particlesFall,
+                                v -> config.particlesFall = v),
+                        new Setting.Toggle("SMP", () -> config.particlesSmp, v -> config.particlesSmp = v),
+                        new Setting.Toggle("Biome", () -> config.particlesBiome, v -> config.particlesBiome = v))));
         cards.add(new ModuleCard("Discord RPC", "Other", () -> config.discordRpc, v -> config.discordRpc = v, List.of(
                 new Setting.Toggle("Show Server", () -> config.showServer, v -> config.showServer = v),
                 new Setting.Toggle("Show Username", () -> config.showUsername, v -> config.showUsername = v),
