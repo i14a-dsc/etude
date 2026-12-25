@@ -127,6 +127,8 @@ public final class EtudeGui {
                         () -> config.saturationAmount, v -> config.saturationAmount = v))));
         cards.add(new ModuleCard("Fire Overlay", "Visual", () -> config.fireOverlay, v -> config.fireOverlay = v,
                 List.of(new Setting.Toggle("Low Fire", () -> config.lowFire, v -> config.lowFire = v),
+                        new Setting.Slider("Low Fire Offset %", 0, 100,
+                                () -> config.lowFireOffset, v -> config.lowFireOffset = v),
                         new Setting.Toggle("No Fire", () -> config.noFire, v -> config.noFire = v))));
         cards.add(new ModuleCard("Discord RPC", "Other", () -> config.discordRpc, v -> config.discordRpc = v, List.of(
                 new Setting.Toggle("Show Server", () -> config.showServer, v -> config.showServer = v),

@@ -20,7 +20,7 @@ public abstract class FireMixin {
         if (config.noFire) {
             ci.cancel();
         } else if (config.lowFire) {
-            pose.translate(0.0, -0.35, 0.0);
+            pose.translate(0.0, -config.lowFireOffset / 100.0, 0.0);
         }
     }
 }

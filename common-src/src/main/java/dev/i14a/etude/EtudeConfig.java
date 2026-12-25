@@ -117,6 +117,7 @@ public class EtudeConfig {
     public int saturationAmount = 150;
     public boolean fireOverlay = false;
     public boolean lowFire = true;
+    public int lowFireOffset = 35;
     public boolean noFire = false;
     public boolean discordRpc = true;
     public boolean showServer = true;
