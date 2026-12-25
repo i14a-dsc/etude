@@ -152,7 +152,10 @@ public final class EtudeHud {
         if (epochSeconds <= 0) {
             return "now";
         }
-        long diff = System.currentTimeMillis() / 1000 - epochSeconds;
+        long diff = Math.max(0, System.currentTimeMillis() / 1000 - epochSeconds);
+        if (diff < 60) {
+            return diff + (diff == 1 ? " second ago" : " seconds ago");
+        }
         if (diff < 3600) {
             long minutes = Math.max(1, diff / 60);
             return minutes + (minutes == 1 ? " minute ago" : " minutes ago");
