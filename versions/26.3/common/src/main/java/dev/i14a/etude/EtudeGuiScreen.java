@@ -74,6 +74,15 @@ public final class EtudeGuiScreen extends Screen {
     }
 
     @Override
+    public boolean isFocused() {
+        return true;
+    }
+
+    @Override
+    public void setFocused(boolean focused) {
+    }
+
+    @Override
     public void onClose() {
         VersionShim.setScreen(parent);
     }
