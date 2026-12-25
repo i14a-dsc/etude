@@ -18,6 +18,10 @@ public class EtudeConfig {
         ETUDE, CLOTH
     }
 
+    public enum CrosshairMode {
+        NORMAL, BOW, GUN
+    }
+
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static EtudeConfig instance;
     private static String activeProfile = "Default";
@@ -67,6 +71,10 @@ public class EtudeConfig {
     public int crosshairGap = 2;
     public int crosshairThickness = 1;
     public boolean crosshairFocusColor = true;
+    public CrosshairMode crosshairMode = CrosshairMode.NORMAL;
+    public int crosshairColor = 0xFFFFFF;
+    public int crosshairEnemyColor = 0xFF4040;
+    public int crosshairNeutralColor = 0xFFD040;
     public GuiStyle guiStyle = GuiStyle.ETUDE;
     public LogoStyle logoStyle = LogoStyle.DEFAULT;
     public boolean checkUpdates = true;
@@ -167,6 +175,7 @@ public class EtudeConfig {
         if (loaded.updateUrl == null) loaded.updateUrl = defaults.updateUrl;
         if (loaded.logoStyle == null) loaded.logoStyle = defaults.logoStyle;
         if (loaded.guiStyle == null) loaded.guiStyle = defaults.guiStyle;
+        if (loaded.crosshairMode == null) loaded.crosshairMode = defaults.crosshairMode;
         for (Module module : new Module[]{loaded.keystrokes, loaded.fps, loaded.ping,
                 loaded.coords, loaded.armor, loaded.effects}) {
             if (module.anchor == null) module.anchor = Anchor.TOP_LEFT;

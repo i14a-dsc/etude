@@ -85,6 +85,31 @@ public final class EtudeConfigScreen {
                 .setDefaultValue(defaults.crosshairThickness)
                 .setSaveConsumer(value -> config.crosshairThickness = value)
                 .build());
+        crosshair.addEntry(entries.startBooleanToggle(Component.translatable("etude.config.crosshair_focus_color"),
+                        config.crosshairFocusColor)
+                .setDefaultValue(defaults.crosshairFocusColor)
+                .setSaveConsumer(value -> config.crosshairFocusColor = value)
+                .build());
+        crosshair.addEntry(entries.startEnumSelector(Component.translatable("etude.config.crosshair_mode"),
+                        EtudeConfig.CrosshairMode.class, config.crosshairMode)
+                .setDefaultValue(defaults.crosshairMode)
+                .setSaveConsumer(value -> config.crosshairMode = value)
+                .build());
+        crosshair.addEntry(entries.startColorField(Component.translatable("etude.config.crosshair_color"),
+                        config.crosshairColor)
+                .setDefaultValue(defaults.crosshairColor)
+                .setSaveConsumer(value -> config.crosshairColor = value)
+                .build());
+        crosshair.addEntry(entries.startColorField(Component.translatable("etude.config.crosshair_enemy_color"),
+                        config.crosshairEnemyColor)
+                .setDefaultValue(defaults.crosshairEnemyColor)
+                .setSaveConsumer(value -> config.crosshairEnemyColor = value)
+                .build());
+        crosshair.addEntry(entries.startColorField(Component.translatable("etude.config.crosshair_neutral_color"),
+                        config.crosshairNeutralColor)
+                .setDefaultValue(defaults.crosshairNeutralColor)
+                .setSaveConsumer(value -> config.crosshairNeutralColor = value)
+                .build());
         addModule(builder, entries, "keystrokes", config.keystrokes, defaults.keystrokes, category -> {
             category.addEntry(entries.startBooleanToggle(Component.translatable("etude.config.show_cps"), config.showCps)
                     .setDefaultValue(defaults.showCps)

@@ -41,5 +41,10 @@
   "etude.config.crosshair_gap": "Crosshair Gap",
   "etude.config.crosshair_thickness": "Crosshair Thickness",
   "etude.config.category.crosshair": "Crosshair",
-  "etude.config.gui_style": "GUI Style (Etude/Cloth)"
+  "etude.config.gui_style": "GUI Style (Etude/Cloth)",
+  "etude.config.crosshair_focus_color": "Focus Color",
+  "etude.config.crosshair_mode": "Mode (Normal/Bow/Gun)",
+  "etude.config.crosshair_color": "Color",
+  "etude.config.crosshair_enemy_color": "Enemy Color",
+  "etude.config.crosshair_neutral_color": "Neutral Color"
 }

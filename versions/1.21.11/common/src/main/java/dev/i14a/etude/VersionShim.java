@@ -110,10 +110,32 @@ public final class VersionShim {
                 ? EtudeConfigScreen.create(parent) : new EtudeGuiScreen(parent);
     }
 
-    public static boolean focusedOnEnemy() {
+    public static int focusedEntityKind(EtudeConfig.CrosshairMode mode) {
         var minecraft = Minecraft.getInstance();
-        return minecraft.hitResult instanceof net.minecraft.world.phys.EntityHitResult hit
-                && hit.getEntity() instanceof net.minecraft.world.entity.monster.Enemy;
+        var player = minecraft.player;
+        if (player == null) {
+            return 0;
+        }
+        net.minecraft.world.entity.Entity entity = null;
+        if (mode == EtudeConfig.CrosshairMode.NORMAL) {
+            if (minecraft.hitResult instanceof net.minecraft.world.phys.EntityHitResult hit) {
+                entity = hit.getEntity();
+            }
+        } else {
+            double range = mode == EtudeConfig.CrosshairMode.BOW ? 100.0 : 256.0;
+            var from = player.getEyePosition();
+            var to = from.add(player.getViewVector(1.0f).scale(range));
+            var box = player.getBoundingBox().expandTowards(player.getViewVector(1.0f).scale(range)).inflate(1.0);
+            var hit = net.minecraft.world.entity.projectile.ProjectileUtil.getEntityHitResult(
+                    player, from, to, box, e -> !e.isSpectator() && e.isPickable(), range * range);
+            if (hit != null) {
+                entity = hit.getEntity();
+            }
+        }
+        if (entity == null) {
+            return 0;
+        }
+        return entity instanceof net.minecraft.world.entity.monster.Enemy ? 2 : 1;
     }
 
     public static float attackStrength() {

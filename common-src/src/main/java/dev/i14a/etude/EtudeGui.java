@@ -62,8 +62,16 @@ public final class EtudeGui {
                 new Setting.Slider("Gap", 0, 10, () -> config.crosshairGap, v -> config.crosshairGap = v),
                 new Setting.Slider("Thickness", 1, 5, () -> config.crosshairThickness,
                         v -> config.crosshairThickness = v),
-                new Setting.Toggle("Enemy Color", () -> config.crosshairFocusColor,
-                        v -> config.crosshairFocusColor = v))));
+                new Setting.Toggle("Focus Color", () -> config.crosshairFocusColor,
+                        v -> config.crosshairFocusColor = v),
+                new Setting.Cycle("Mode", () -> config.crosshairMode.name(), () -> {
+                    EtudeConfig.CrosshairMode[] values = EtudeConfig.CrosshairMode.values();
+                    config.crosshairMode = values[(config.crosshairMode.ordinal() + 1) % values.length];
+                }),
+                colorCycle("Color", () -> config.crosshairColor, v -> config.crosshairColor = v),
+                colorCycle("Enemy Color", () -> config.crosshairEnemyColor, v -> config.crosshairEnemyColor = v),
+                colorCycle("Neutral Color", () -> config.crosshairNeutralColor,
+                        v -> config.crosshairNeutralColor = v))));
         cards.add(new ModuleCard("Logo", () -> config.logoStyle != EtudeConfig.LogoStyle.DISABLED,
                 v -> config.logoStyle = v ? EtudeConfig.LogoStyle.DEFAULT : EtudeConfig.LogoStyle.DISABLED,
                 List.of(new Setting.Cycle("Style", () -> config.logoStyle.name(), () -> {
@@ -71,6 +79,23 @@ public final class EtudeGui {
                     config.logoStyle = values[(config.logoStyle.ordinal() + 1) % values.length];
                 }))));
         return cards;
+    }
+
+    private static final int[] COLOR_PRESETS = {
+            0xFFFFFF, 0xFF4040, 0xFFD040, 0x40FF60, 0x40C8FF, 0xFF40D0, 0x000000};
+
+    private Setting.Cycle colorCycle(String label, IntSupplier get, java.util.function.IntConsumer set) {
+        return new Setting.Cycle(label, () -> String.format("#%06X", get.getAsInt() & 0xFFFFFF), () -> {
+            int current = get.getAsInt() & 0xFFFFFF;
+            int index = 0;
+            for (int i = 0; i < COLOR_PRESETS.length; i++) {
+                if (COLOR_PRESETS[i] == current) {
+                    index = i;
+                    break;
+                }
+            }
+            set.accept(COLOR_PRESETS[(index + 1) % COLOR_PRESETS.length]);
+        });
     }
 
     private ModuleCard moduleCard(String name, EtudeConfig.Module module, List<Setting> extra) {

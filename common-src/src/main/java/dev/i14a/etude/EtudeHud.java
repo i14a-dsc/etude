@@ -34,7 +34,15 @@ public final class EtudeHud {
         int gap = config.crosshairGap;
         int thickness = Math.max(1, config.crosshairThickness);
         int offset = thickness / 2;
-        int color = config.crosshairFocusColor && VersionShim.focusedOnEnemy() ? 0xFFFF4040 : 0xFFFFFFFF;
+        int color = 0xFF000000 | (config.crosshairColor & 0xFFFFFF);
+        if (config.crosshairFocusColor) {
+            int focus = VersionShim.focusedEntityKind(config.crosshairMode);
+            if (focus == 2) {
+                color = 0xFF000000 | (config.crosshairEnemyColor & 0xFFFFFF);
+            } else if (focus == 1) {
+                color = 0xFF000000 | (config.crosshairNeutralColor & 0xFFFFFF);
+            }
+        }
         int outline = 0xFF000000;
         canvas.fill(centerX - gap - size - 1, centerY - offset - 1, size + 2, thickness + 2, outline);
         canvas.fill(centerX + gap - 1, centerY - offset - 1, size + 2, thickness + 2, outline);
