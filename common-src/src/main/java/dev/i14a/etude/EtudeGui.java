@@ -187,8 +187,7 @@ public final class EtudeGui {
             int y = layout.gridY + (i / 2) * (layout.cardH + 8);
             if (hover((int) mouseX, (int) mouseY, x, y, layout.cardW, layout.cardH)) {
                 selected = i;
-                int toggleX = x + layout.cardW - 30;
-                if (button == 1 || hover((int) mouseX, (int) mouseY, toggleX, y + 8, 24, 16)) {
+                if (button == 1) {
                     ModuleCard card = cards.get(i);
                     card.setEnabled.accept(!card.enabled.getAsBoolean());
                     config.save();
