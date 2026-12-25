@@ -7,4 +7,4 @@ pluginManagement {
     }
 }
 rootProject.name = 'etude-26.4.1'
-include 'common', 'fabric'
+include 'common', 'fabric', 'neoforge'

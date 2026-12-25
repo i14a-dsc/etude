@@ -35,8 +35,8 @@ newer version is available. Releases are on
 | --- | --- | --- |
 | 1.21.1 | NeoForge | 21 |
 | 1.21.11 | Fabric, NeoForge | 21 |
-| 26.3 | Fabric | 25 |
-| 26.4.1 | Fabric | 25 |
+| 26.3 | Fabric, NeoForge | 25 |
+| 26.4.1 | Fabric, NeoForge | 25 |
 
 All targets require Architectury API and Cloth Config for their
 Minecraft version; Fabric targets also require Fabric API.

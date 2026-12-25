@@ -12,5 +12,7 @@ build 1.21.1 neoforge
 build 1.21.11 fabric
 build 1.21.11 neoforge
 build 26.3 fabric
+build 26.3 neoforge
 build 26.4.1 fabric
+build 26.4.1 neoforge
 ls -lh dist
