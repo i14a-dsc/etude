@@ -135,6 +135,7 @@ public class EtudeConfig {
     public boolean particlesBiome = true;
     public boolean particlesMobDeath = true;
     public boolean particlesCritical = true;
+    public boolean particlesMace = true;
     public boolean hitParticle = false;
     public HitParticleType hitParticleType = HitParticleType.DUST;
     public int hitParticleCount = 8;

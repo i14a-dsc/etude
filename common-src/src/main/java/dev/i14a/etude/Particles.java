@@ -5,7 +5,7 @@ import java.util.Set;
 public final class Particles {
     private static final Set<String> CRYSTAL = Set.of(
             "totem_of_undying", "explosion", "explosion_emitter", "block", "block_marker",
-            "sonic_boom", "flash", "gust", "gust_emitter_large", "gust_emitter_small");
+            "sonic_boom", "flash");
     private static final Set<String> SWORD = Set.of(
             "enchanted_hit", "sweep_attack", "damage_indicator");
     private static final Set<String> FALL = Set.of(
@@ -28,6 +28,8 @@ public final class Particles {
 
     private static final Set<String> MOB_DEATH = Set.of("cloud", "poof");
     private static final Set<String> CRITICAL = Set.of("crit");
+    private static final Set<String> MACE = Set.of(
+            "gust", "gust_emitter_large", "gust_emitter_small", "small_gust", "block");
 
     private Particles() {
     }
@@ -43,6 +45,7 @@ public final class Particles {
                 || (config.particlesSmp && SMP.contains(id))
                 || (config.particlesBiome && BIOME.contains(id))
                 || (config.particlesMobDeath && MOB_DEATH.contains(id))
-                || (config.particlesCritical && CRITICAL.contains(id));
+                || (config.particlesCritical && CRITICAL.contains(id))
+                || (config.particlesMace && MACE.contains(id));
     }
 }
