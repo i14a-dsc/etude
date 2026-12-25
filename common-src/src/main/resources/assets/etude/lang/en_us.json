@@ -28,5 +28,7 @@
   "etude.anchor.top_left": "Top Left",
   "etude.anchor.top_right": "Top Right",
   "etude.anchor.bottom_left": "Bottom Left",
-  "etude.anchor.bottom_right": "Bottom Right"
+  "etude.anchor.bottom_right": "Bottom Right",
+  "key.etude.fullbright": "Toggle Fullbright",
+  "etude.config.fullbright": "Fullbright"
 }

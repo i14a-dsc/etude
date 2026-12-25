@@ -22,7 +22,7 @@ public final class VersionShim {
     }
 
     public static KeyMapping createKeyMapping(String name) {
-        return new KeyMapping(name, InputConstants.Type.KEYBOARD, -1,
+        return new KeyMapping(name, InputConstants.Type.KEYBOARD, InputConstants.UNKNOWN.getValue(),
                 CATEGORY);
     }
 

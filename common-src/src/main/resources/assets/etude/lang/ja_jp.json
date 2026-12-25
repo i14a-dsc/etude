@@ -28,5 +28,7 @@
   "etude.anchor.top_left": "左上",
   "etude.anchor.top_right": "右上",
   "etude.anchor.bottom_left": "左下",
-  "etude.anchor.bottom_right": "右下"
+  "etude.anchor.bottom_right": "右下",
+  "key.etude.fullbright": "Fullbright切替",
+  "etude.config.fullbright": "Fullbright"
 }

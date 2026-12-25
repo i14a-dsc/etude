@@ -45,6 +45,7 @@ public class EtudeConfig {
     public int backgroundOpacity = 47;
     public int textColor = 0xFFFFFF;
     public boolean textShadow = true;
+    public boolean fullbright = false;
     public boolean checkUpdates = true;
     public String updateUrl = "https://etude.i14a.workers.dev/version.json";
     public String ignoredVersion = "";

@@ -8,6 +8,7 @@ version="${version}"
 displayName="Etude"
 description='''A clean HUD mod: keystrokes, FPS, ping, coordinates, armor and effects HUD modules.'''
 authors="i14a"
+logoFile="assets/etude/icon.png"
 
 [[dependencies.etude]]
     modId="neoforge"

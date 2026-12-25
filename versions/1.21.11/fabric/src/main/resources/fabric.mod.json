@@ -27,5 +27,6 @@
   },
   "suggests": {
     "modmenu": "*"
-  }
+  },
+  "icon": "assets/etude/icon.png"
 }

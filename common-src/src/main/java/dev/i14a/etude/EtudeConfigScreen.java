@@ -24,6 +24,10 @@ public final class EtudeConfigScreen {
                 .setDefaultValue(defaults.enabled)
                 .setSaveConsumer(value -> config.enabled = value)
                 .build());
+        general.addEntry(entries.startBooleanToggle(Component.translatable("etude.config.fullbright"), config.fullbright)
+                .setDefaultValue(defaults.fullbright)
+                .setSaveConsumer(value -> config.fullbright = value)
+                .build());
         general.addEntry(entries.startBooleanToggle(Component.translatable("etude.config.check_updates"), config.checkUpdates)
                 .setDefaultValue(defaults.checkUpdates)
                 .setSaveConsumer(value -> config.checkUpdates = value)

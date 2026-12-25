@@ -9,11 +9,13 @@ import org.slf4j.LoggerFactory;
 
 public final class EtudeMod {
     public static final String MOD_ID = "etude";
-    public static final String VERSION = "1.0.2";
+    public static final String VERSION = "1.1.0";
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
     private static KeyMapping openConfigKey;
     private static KeyMapping toggleKey;
+    private static KeyMapping fullbrightKey;
+    private static Double savedGamma;
     private static boolean updateShown;
 
     private EtudeMod() {
@@ -23,11 +25,28 @@ public final class EtudeMod {
         EtudeConfig.get();
         openConfigKey = VersionShim.createKeyMapping("key.etude.open_config");
         toggleKey = VersionShim.createKeyMapping("key.etude.toggle");
+        fullbrightKey = VersionShim.createKeyMapping("key.etude.fullbright");
         KeyMappingRegistry.register(openConfigKey);
         KeyMappingRegistry.register(toggleKey);
+        KeyMappingRegistry.register(fullbrightKey);
         VersionShim.registerHud(new EtudeHud());
         ClientTickEvent.CLIENT_POST.register(EtudeMod::tick);
         UpdateChecker.checkAsync();
+    }
+
+    private static void applyFullbright(Minecraft minecraft) {
+        var gamma = minecraft.options.gamma();
+        if (EtudeConfig.get().fullbright) {
+            if (savedGamma == null) {
+                savedGamma = gamma.get();
+            }
+            if (gamma.get() < 15.0) {
+                gamma.set(15.0);
+            }
+        } else if (savedGamma != null) {
+            gamma.set(savedGamma);
+            savedGamma = null;
+        }
     }
 
     private static void tick(Minecraft minecraft) {
@@ -39,6 +58,12 @@ public final class EtudeMod {
             config.enabled = !config.enabled;
             config.save();
         }
+        while (fullbrightKey.consumeClick()) {
+            EtudeConfig config = EtudeConfig.get();
+            config.fullbright = !config.fullbright;
+            config.save();
+        }
+        applyFullbright(minecraft);
         UpdateChecker.Update update = UpdateChecker.available();
         if (update != null && !updateShown && VersionShim.isTitleScreen()
                 && !update.version().equals(EtudeConfig.get().ignoredVersion)) {

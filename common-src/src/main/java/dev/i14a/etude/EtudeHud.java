@@ -145,9 +145,18 @@ public final class EtudeHud {
             }
             int color = held ? HELD_TEXT : textColor;
             boolean shadow = config.textShadow && !held;
-            int labelX = box.x() + (box.w() - canvas.textWidth(box.label())) / 2;
             int labelY = box.clicks() != null ? box.y() + 2 : box.y() + (box.h() - 8) / 2;
-            canvas.text(box.label(), labelX, labelY, color, shadow);
+            int labelWidth = canvas.textWidth(box.label());
+            if (labelWidth > box.w() - 4) {
+                float fit = (box.w() - 4) / (float) labelWidth;
+                canvas.push();
+                canvas.translate(box.x() + box.w() / 2.0f, labelY + 4);
+                canvas.scale(fit);
+                canvas.text(box.label(), -labelWidth / 2, -4, color, shadow);
+                canvas.pop();
+            } else {
+                canvas.text(box.label(), box.x() + (box.w() - labelWidth) / 2, labelY, color, shadow);
+            }
             if (box.clicks() != null) {
                 String cps = Integer.toString(box.clicks().size());
                 canvas.push();
