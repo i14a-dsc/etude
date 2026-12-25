@@ -51,7 +51,8 @@ public final class VersionShim {
     }
 
     public static boolean isMouseButton(KeyMapping mapping, int button) {
-        return mapping.matchesMouse(new MouseButtonEvent(0, 0, new MouseButtonInfo(button, 0)));
+        int sdlButton = button == 0 ? 1 : button == 1 ? 3 : button;
+        return mapping.matchesMouse(new MouseButtonEvent(0, 0, new MouseButtonInfo(sdlButton, 0)));
     }
 
 
