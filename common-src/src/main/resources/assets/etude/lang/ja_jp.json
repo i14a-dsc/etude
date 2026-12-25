@@ -35,5 +35,9 @@
   "etude.config.profile": "プロファイル",
   "etude.config.new_profile": "新規プロファイル（名前を入れて保存）",
   "etude.config.scroll_lock": "スクロールロック（ホットバー切り替え無効）",
-  "key.etude.cycle_profile": "プロファイル切り替え"
+  "key.etude.cycle_profile": "プロファイル切り替え",
+  "etude.config.crosshair": "センタードクロスヘア",
+  "etude.config.crosshair_size": "クロスヘアの長さ",
+  "etude.config.crosshair_gap": "クロスヘアの隙間",
+  "etude.config.crosshair_thickness": "クロスヘアの太さ"
 }

@@ -28,5 +28,8 @@
   "suggests": {
     "modmenu": "*"
   },
-  "icon": "assets/etude/icon.png"
+  "icon": "assets/etude/icon.png",
+  "mixins": [
+    "etude.mixins.json"
+  ]
 }

@@ -26,6 +26,26 @@ public final class EtudeHud {
     }
 
 
+    public static void drawCrosshair(Canvas canvas) {
+        EtudeConfig config = EtudeConfig.get();
+        int centerX = canvas.width() / 2;
+        int centerY = canvas.height() / 2;
+        int size = config.crosshairSize;
+        int gap = config.crosshairGap;
+        int thickness = Math.max(1, config.crosshairThickness);
+        int offset = thickness / 2;
+        int color = 0xFFFFFFFF;
+        int outline = 0xFF000000;
+        canvas.fill(centerX - gap - size - 1, centerY - offset - 1, size + 2, thickness + 2, outline);
+        canvas.fill(centerX + gap - 1, centerY - offset - 1, size + 2, thickness + 2, outline);
+        canvas.fill(centerX - offset - 1, centerY - gap - size - 1, thickness + 2, size + 2, outline);
+        canvas.fill(centerX - offset - 1, centerY + gap - 1, thickness + 2, size + 2, outline);
+        canvas.fill(centerX - gap - size, centerY - offset, size, thickness, color);
+        canvas.fill(centerX + gap, centerY - offset, size, thickness, color);
+        canvas.fill(centerX - offset, centerY - gap - size, thickness, size, color);
+        canvas.fill(centerX - offset, centerY + gap, thickness, size, color);
+    }
+
     public void renderScreenOverlay(Canvas canvas) {
         EtudeConfig config = EtudeConfig.get();
         if (config.enabled) {

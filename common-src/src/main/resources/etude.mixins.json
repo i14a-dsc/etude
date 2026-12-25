@@ -1,0 +1,11 @@
+{
+  "required": true,
+  "package": "dev.i14a.etude.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "HudMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

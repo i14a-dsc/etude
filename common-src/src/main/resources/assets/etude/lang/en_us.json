@@ -35,5 +35,9 @@
   "etude.config.profile": "Profile",
   "etude.config.new_profile": "New Profile (name, then save)",
   "etude.config.scroll_lock": "Scroll Lock (no hotbar scroll)",
-  "key.etude.cycle_profile": "Cycle Profile"
+  "key.etude.cycle_profile": "Cycle Profile",
+  "etude.config.crosshair": "Centered Crosshair",
+  "etude.config.crosshair_size": "Crosshair Size",
+  "etude.config.crosshair_gap": "Crosshair Gap",
+  "etude.config.crosshair_thickness": "Crosshair Thickness"
 }

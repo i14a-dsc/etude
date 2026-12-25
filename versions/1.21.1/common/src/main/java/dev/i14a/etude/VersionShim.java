@@ -187,6 +187,10 @@ public final class VersionShim {
         }
     }
 
+    public static dev.i14a.etude.Canvas canvas(net.minecraft.client.gui.GuiGraphics graphics) {
+        return new GraphicsCanvas(graphics);
+    }
+
     private record GraphicsCanvas(GuiGraphics graphics) implements Canvas {
         public int width() { return graphics.guiWidth(); }
         public int height() { return graphics.guiHeight(); }

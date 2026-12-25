@@ -41,6 +41,25 @@ public final class EtudeConfigScreen {
                 .setDefaultValue(defaults.scrollLock)
                 .setSaveConsumer(value -> config.scrollLock = value)
                 .build());
+        general.addEntry(entries.startBooleanToggle(Component.translatable("etude.config.crosshair"), config.crosshair)
+                .setDefaultValue(defaults.crosshair)
+                .setSaveConsumer(value -> config.crosshair = value)
+                .build());
+        general.addEntry(entries.startIntSlider(Component.translatable("etude.config.crosshair_size"),
+                        config.crosshairSize, 1, 15)
+                .setDefaultValue(defaults.crosshairSize)
+                .setSaveConsumer(value -> config.crosshairSize = value)
+                .build());
+        general.addEntry(entries.startIntSlider(Component.translatable("etude.config.crosshair_gap"),
+                        config.crosshairGap, 0, 10)
+                .setDefaultValue(defaults.crosshairGap)
+                .setSaveConsumer(value -> config.crosshairGap = value)
+                .build());
+        general.addEntry(entries.startIntSlider(Component.translatable("etude.config.crosshair_thickness"),
+                        config.crosshairThickness, 1, 5)
+                .setDefaultValue(defaults.crosshairThickness)
+                .setSaveConsumer(value -> config.crosshairThickness = value)
+                .build());
         general.addEntry(entries.startBooleanToggle(Component.translatable("etude.config.fullbright"), config.fullbright)
                 .setDefaultValue(defaults.fullbright)
                 .setSaveConsumer(value -> config.fullbright = value)

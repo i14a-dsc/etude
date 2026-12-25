@@ -37,3 +37,6 @@ logoFile="assets/etude/icon.png"
     versionRange="[0,)"
     ordering="NONE"
     side="CLIENT"
+
+[[mixins]]
+    config="etude.mixins.json"

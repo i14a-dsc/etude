@@ -58,6 +58,10 @@ public class EtudeConfig {
     public boolean textShadow = true;
     public boolean fullbright = false;
     public boolean scrollLock = false;
+    public boolean crosshair = false;
+    public int crosshairSize = 5;
+    public int crosshairGap = 2;
+    public int crosshairThickness = 1;
     public LogoStyle logoStyle = LogoStyle.DEFAULT;
     public boolean checkUpdates = true;
     public String updateUrl = "https://etude.i14a.workers.dev/version.json";
