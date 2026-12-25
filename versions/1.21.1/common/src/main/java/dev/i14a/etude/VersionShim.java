@@ -391,4 +391,9 @@ public final class VersionShim {
             }
         }
     }
+
+    public static boolean isSpectator() {
+        Minecraft minecraft = Minecraft.getInstance();
+        return minecraft.player != null && minecraft.player.isSpectator();
+    }
 }

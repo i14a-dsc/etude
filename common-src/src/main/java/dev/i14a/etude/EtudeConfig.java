@@ -88,6 +88,7 @@ public class EtudeConfig {
     public boolean fullbright = false;
     public FullbrightMode fullbrightMode = FullbrightMode.BRIGHTNESS;
     public boolean scrollLock = false;
+    public boolean disableSpectatorFlySpeed = false;
     public boolean blockOutline = false;
     public OutlineMode outlineMode = OutlineMode.BEDROCK;
     public int outlineColor = 0xFFFFFF;

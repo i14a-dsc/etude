@@ -44,7 +44,7 @@ public final class EtudeGuiScreen extends Screen {
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
-        gui.scroll(scrollY);
+        gui.scroll(VersionShim.canvas(null), mouseX, mouseY, scrollY);
         return true;
     }
 
@@ -62,6 +62,17 @@ public final class EtudeGuiScreen extends Screen {
             return true;
         }
         return super.keyPressed(event);
+    }
+
+    @Override
+    public boolean capturesInput() {
+        return true;
+    }
+
+    @Override
+    protected void init() {
+        super.init();
+        setInitialFocus(this);
     }
 
     @Override

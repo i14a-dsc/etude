@@ -386,11 +386,18 @@ public final class VersionShim {
             stroke = (config.outlineOpacity * 255 / 100 << 24) | (outline & 0xFFFFFF);
             fill = (config.overlayOpacity * 255 / 100 << 24) | (overlay & 0xFFFFFF);
         }
-        var box = new net.minecraft.world.phys.AABB(hit.getBlockPos()).inflate(0.002);
         var style = stroke == 0
                 ? net.minecraft.gizmos.GizmoStyle.fill(fill)
                 : net.minecraft.gizmos.GizmoStyle.strokeAndFill(stroke, 2.0f, fill);
-        net.minecraft.gizmos.Gizmos.cuboid(box, style);
+        var pos = hit.getBlockPos();
+        var shape = minecraft.level.getBlockState(pos).getShape(minecraft.level, pos);
+        if (shape.isEmpty()) {
+            net.minecraft.gizmos.Gizmos.cuboid(new net.minecraft.world.phys.AABB(pos).inflate(0.002), style);
+        } else {
+            for (var box : shape.toAabbs()) {
+                net.minecraft.gizmos.Gizmos.cuboid(box.move(pos).inflate(0.002), style);
+            }
+        }
     }
 
     private static int rgbColor() {
@@ -430,5 +437,10 @@ public final class VersionShim {
             case OFF -> {
             }
         }
+    }
+
+    public static boolean isSpectator() {
+        Minecraft minecraft = Minecraft.getInstance();
+        return minecraft.player != null && minecraft.player.isSpectator();
     }
 }

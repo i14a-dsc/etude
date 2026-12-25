@@ -52,6 +52,8 @@ public final class EtudeGui {
     private boolean hexFocused;
     private int pickerDrag;
     private Setting.Slider editingSlider;
+    private int settingsScroll;
+    private int settingsMaxScroll;
     private String editText = "";
     private Setting.Slider dragging;
     private int dragX;
@@ -81,7 +83,9 @@ public final class EtudeGui {
                     EtudeConfig.FullbrightMode[] values = EtudeConfig.FullbrightMode.values();
                     config.fullbrightMode = values[(config.fullbrightMode.ordinal() + 1) % values.length];
                 }))));
-        cards.add(new ModuleCard("Scroll Lock", "Gameplay", () -> config.scrollLock, v -> config.scrollLock = v, List.of()));
+        cards.add(new ModuleCard("Scroll Lock", "Gameplay", () -> config.scrollLock, v -> config.scrollLock = v,
+                List.of(new Setting.Toggle("Disable Spectator Fly Speed",
+                        () -> config.disableSpectatorFlySpeed, v -> config.disableSpectatorFlySpeed = v))));
         cards.add(new ModuleCard("Block Outline", "Visual", () -> config.blockOutline, v -> config.blockOutline = v, List.of(
                 new Setting.Cycle("Mode", () -> config.outlineMode.name(), () -> {
                     EtudeConfig.OutlineMode[] values = EtudeConfig.OutlineMode.values();
@@ -215,8 +219,16 @@ public final class EtudeGui {
         return result;
     }
 
-    public void scroll(double amount) {
-        scroll = Math.max(0, scroll + (amount < 0 ? 1 : -1));
+    public void scroll(Canvas canvas, double mouseX, double mouseY, double amount) {
+        Layout layout = layout(canvas);
+        boolean overSettings = tab == 1
+                || (tab == 0 && mouseX >= layout.settingsX && mouseY >= layout.gridY);
+        if (overSettings) {
+            settingsScroll = Math.max(0, Math.min(settingsMaxScroll,
+                    settingsScroll + (amount < 0 ? 24 : -24)));
+        } else {
+            scroll = Math.max(0, scroll + (amount < 0 ? 1 : -1));
+        }
     }
 
     public boolean type(char c) {
@@ -329,7 +341,7 @@ public final class EtudeGui {
             int sw = layout.panelW - 24;
             canvas.fill(sx, layout.gridY, sw, layout.panelH - 96, BG);
             canvas.text("General", sx + 10, layout.gridY + 8, TEXT, false);
-            renderSettings(canvas, generalSettings(config), sx, layout.gridY + 28, sw);
+            renderSettings(canvas, generalSettings(config), sx, layout.gridY + 28, sw, layout.panelH - 124);
             return;
         }
         int filterX = layout.panelX + 12;
@@ -382,7 +394,7 @@ public final class EtudeGui {
         int sy = layout.gridY;
         canvas.fill(sx, sy, layout.settingsW, layout.panelH - 96, BG);
         canvas.text(current.name, sx + 10, sy + 8, TEXT, false);
-        renderSettings(canvas, current.settings, sx, sy + 28, layout.settingsW);
+        renderSettings(canvas, current.settings, sx, sy + 28, layout.settingsW, layout.panelH - 124);
         String hint = "Right-click: toggle  *: favorite  Scroll: list";
         canvas.text(hint, layout.panelX + 12, layout.panelY + layout.panelH - 16, MUTED, false);
         if (picker != null) {
@@ -543,9 +555,21 @@ public final class EtudeGui {
         editingSlider = null;
     }
 
-    private void renderSettings(Canvas canvas, List<Setting> settings, int sx, int startY, int settingsW) {
-        int rowY = startY;
+    private void renderSettings(Canvas canvas, List<Setting> settings, int sx, int startY, int settingsW,
+                                int visibleH) {
+        int totalH = 0;
         for (Setting setting : settings) {
+            totalH += setting instanceof Setting.Slider ? 26 : 20;
+        }
+        settingsMaxScroll = Math.max(0, totalH - visibleH);
+        settingsScroll = Math.min(settingsScroll, settingsMaxScroll);
+        int rowY = startY - settingsScroll;
+        for (Setting setting : settings) {
+            int rowH = setting instanceof Setting.Slider ? 26 : 20;
+            if (rowY + rowH < startY || rowY > startY + visibleH) {
+                rowY += rowH;
+                continue;
+            }
             if (setting instanceof Setting.Toggle toggle) {
                 canvas.text(toggle.label, sx + 10, rowY + 2, MUTED, false);
                 int toggleX = sx + settingsW - 32;
@@ -673,6 +697,7 @@ public final class EtudeGui {
                     return true;
                 }
                 selectedName = card.name;
+                settingsScroll = 0;
                 config.lastModule = card.name;
                 if (button == 1) {
                     card.setEnabled.accept(!card.enabled.getAsBoolean());
@@ -689,7 +714,7 @@ public final class EtudeGui {
 
     private boolean clickSettings(EtudeConfig config, List<Setting> settings, int sx, int startY,
                                   int settingsW, double mouseX, double mouseY) {
-        int rowY = startY;
+        int rowY = startY - settingsScroll;
         for (Setting setting : settings) {
             if (setting instanceof Setting.Toggle toggle) {
                 if (hover((int) mouseX, (int) mouseY, sx, rowY - 2, settingsW, 16)) {

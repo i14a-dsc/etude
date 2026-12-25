@@ -9,7 +9,7 @@ import org.slf4j.LoggerFactory;
 
 public final class EtudeMod {
     public static final String MOD_ID = "etude";
-    public static final String VERSION = "0.1.20-indev";
+    public static final String VERSION = "0.1.21-indev";
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
     private static KeyMapping openConfigKey;
@@ -38,7 +38,8 @@ public final class EtudeMod {
         ClientTickEvent.CLIENT_POST.register(EtudeMod::tick);
         dev.architectury.event.events.client.ClientRawInputEvent.MOUSE_SCROLLED.register((minecraft, amountX, amountY) -> {
             EtudeConfig config = EtudeConfig.get();
-            if (config.enabled && config.scrollLock && VersionShim.currentScreen() == null) {
+            if (config.enabled && config.scrollLock && VersionShim.currentScreen() == null
+                    && (config.disableSpectatorFlySpeed || !VersionShim.isSpectator())) {
                 return dev.architectury.event.EventResult.interruptFalse();
             }
             return dev.architectury.event.EventResult.pass();
