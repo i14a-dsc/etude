@@ -346,6 +346,8 @@ public final class EtudeHud {
                 int seconds = effect.getDuration() / 20;
                 if (seconds > 99 * 60) {
                     times.add("99+m");
+                } else if (seconds >= 10 * 60) {
+                    times.add((seconds / 60) + "m");
                 } else {
                     times.add(String.format("%d:%02d", seconds / 60, seconds % 60));
                 }
@@ -354,7 +356,7 @@ public final class EtudeHud {
         if (icons.isEmpty()) {
             return;
         }
-        int boxWidth = 44;
+        int boxWidth = 38;
         int boxHeight = 34;
         int gap = 2;
         int width = icons.size() * boxWidth + (icons.size() - 1) * gap;
