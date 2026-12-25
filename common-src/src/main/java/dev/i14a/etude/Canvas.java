@@ -17,6 +17,8 @@ public interface Canvas {
 
     void icon(int x, int y, int size);
 
+    void toastBg(int x, int y, int width, int height);
+
     void item(net.minecraft.world.item.ItemStack stack, int x, int y);
 
     void push();

@@ -98,7 +98,7 @@ public final class EtudeHud {
         boolean clicked = down && !toastMouseWasDown;
         toastMouseWasDown = down;
 
-        roundedRect(canvas, x, y, w, h, 20, withAlpha(0x2B2320, alpha));
+        canvas.toastBg(x, y, w, h);
         // app icon circle
         int iconX = x + 14;
         int iconY = y + 14;

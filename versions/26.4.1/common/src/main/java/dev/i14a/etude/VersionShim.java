@@ -286,6 +286,11 @@ public final class VersionShim {
                     net.minecraft.resources.Identifier.fromNamespaceAndPath("etude", "icon"),
                     x, y, size, size);
         }
+        public void toastBg(int x, int y, int width, int height) {
+            graphics.blitSprite(net.minecraft.client.gui.GuiPipeline.TEXTURED,
+                    net.minecraft.resources.Identifier.fromNamespaceAndPath("etude", "toast_bg"),
+                    x, y, width, height);
+        }
         public void item(net.minecraft.world.item.ItemStack stack, int x, int y) {
             graphics.item(stack, x, y);
             graphics.itemDecorations(Minecraft.getInstance().font, stack, x, y);

@@ -182,7 +182,7 @@ public final class VersionShim {
     public static boolean leftMouseDown() {
         boolean clicked = leftClicked;
         leftClicked = false;
-        return clicked;
+        return clicked || Minecraft.getInstance().mouseHandler.isLeftPressed();
     }
 
     public static void showUpdateScreen(String version, String url) {
@@ -290,6 +290,11 @@ public final class VersionShim {
             graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED_PREMULTIPLIED_ALPHA,
                     net.minecraft.resources.Identifier.fromNamespaceAndPath("etude", "textures/gui/icon.png"),
                     x, y, 0.0f, 0.0f, size, size, 128, 128);
+        }
+        public void toastBg(int x, int y, int width, int height) {
+            graphics.blitSprite(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED,
+                    net.minecraft.resources.Identifier.fromNamespaceAndPath("etude", "toast_bg"),
+                    x, y, width, height);
         }
         public void item(net.minecraft.world.item.ItemStack stack, int x, int y) {
             graphics.renderItem(stack, x, y);

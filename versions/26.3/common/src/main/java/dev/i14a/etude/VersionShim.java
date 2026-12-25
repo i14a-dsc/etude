@@ -164,14 +164,12 @@ public final class VersionShim {
 
     public static int mouseX() {
         var minecraft = Minecraft.getInstance();
-        return (int) (minecraft.mouseHandler.xpos() * minecraft.getWindow().getGuiScaledWidth()
-                / Math.max(1, minecraft.getWindow().getScreenWidth()));
+        return (int) minecraft.mouseHandler.getScaledXPos(minecraft.getWindow());
     }
 
     public static int mouseY() {
         var minecraft = Minecraft.getInstance();
-        return (int) (minecraft.mouseHandler.ypos() * minecraft.getWindow().getGuiScaledHeight()
-                / Math.max(1, minecraft.getWindow().getScreenHeight()));
+        return (int) minecraft.mouseHandler.getScaledYPos(minecraft.getWindow());
     }
 
     private static volatile boolean leftClicked;
@@ -179,7 +177,7 @@ public final class VersionShim {
     public static boolean leftMouseDown() {
         boolean clicked = leftClicked;
         leftClicked = false;
-        return clicked;
+        return clicked || Minecraft.getInstance().mouseHandler.isLeftPressed();
     }
 
     public static void showUpdateScreen(String version, String url) {
@@ -287,6 +285,11 @@ public final class VersionShim {
             graphics.blitSprite(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED,
                     net.minecraft.resources.Identifier.fromNamespaceAndPath("etude", "icon"),
                     x, y, size, size);
+        }
+        public void toastBg(int x, int y, int width, int height) {
+            graphics.blitSprite(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED,
+                    net.minecraft.resources.Identifier.fromNamespaceAndPath("etude", "toast_bg"),
+                    x, y, width, height);
         }
         public void item(net.minecraft.world.item.ItemStack stack, int x, int y) {
             graphics.item(stack, x, y);
