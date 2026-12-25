@@ -190,7 +190,7 @@ public final class VersionShim {
 
         @Override
         public void extractRenderState(GuiGraphicsExtractor graphics) {
-            extractBackground(graphics);
+            graphics.fill(0, 0, width, height, 0xC00B0B10);
             graphics.centeredText(this.font, "Etude " + version + " is available",
                     this.width / 2, this.height / 2 - 40, 0xFFFFFF);
             graphics.centeredText(this.font, "Current version: " + EtudeMod.VERSION,
