@@ -155,6 +155,21 @@ public final class EtudeGui {
                             EtudeConfig.HitSound[] values = EtudeConfig.HitSound.values();
                             config.hitSound = values[(config.hitSound.ordinal() + 1) % values.length];
                         }))));
+        cards.add(moduleCard("Reach / Combo", "HUD", config.reachCombo, List.of()));
+        cards.add(moduleCard("Item Counter", "HUD", config.itemCounter, List.of()));
+        cards.add(new ModuleCard("Viewmodel", "Visual", () -> config.viewmodel, v -> config.viewmodel = v,
+                List.of(new Setting.Slider("Offset X", -100, 100, () -> config.viewmodelX, v -> config.viewmodelX = v),
+                        new Setting.Slider("Offset Y", -100, 100, () -> config.viewmodelY, v -> config.viewmodelY = v),
+                        new Setting.Slider("Offset Z", -100, 100, () -> config.viewmodelZ, v -> config.viewmodelZ = v),
+                        new Setting.Slider("Scale %", 50, 150, () -> config.viewmodelScale,
+                                v -> config.viewmodelScale = v))));
+        cards.add(new ModuleCard("Old Animations", "Visual",
+                () -> config.oldAnimations, v -> config.oldAnimations = v, List.of()));
+        cards.add(new ModuleCard("FOV", "Visual", () -> config.fovModule, v -> config.fovModule = v,
+                List.of(new Setting.Toggle("Sprint FOV", () -> config.sprintFov, v -> config.sprintFov = v),
+                        new Setting.Slider("Speed FOV %", 0, 100,
+                                () -> config.speedFovPercent, v -> config.speedFovPercent = v),
+                        new Setting.Slider("Max FOV", 70, 130, () -> config.maxFov, v -> config.maxFov = v))));
         cards.add(new ModuleCard("Discord RPC", "Other", () -> config.discordRpc, v -> config.discordRpc = v, List.of(
                 new Setting.Toggle("Show Server", () -> config.showServer, v -> config.showServer = v),
                 new Setting.Toggle("Show Username", () -> config.showUsername, v -> config.showUsername = v),

@@ -237,6 +237,12 @@ public final class EtudeHud {
         if (config.coords.enabled) {
             renderLines(canvas, config, config.coords, List.of(VersionShim.coordsLine()));
         }
+        if (config.reachCombo.enabled) {
+            renderLines(canvas, config, config.reachCombo, List.of(CombatStats.line()));
+        }
+        if (config.itemCounter.enabled) {
+            renderLines(canvas, config, config.itemCounter, VersionShim.itemCountLines());
+        }
         if (config.armor.enabled) {
             renderArmor(canvas, config, minecraft);
         }

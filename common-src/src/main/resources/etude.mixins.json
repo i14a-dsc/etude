@@ -12,7 +12,9 @@
     "VisualMixin",
     "FireMixin",
     "ParticleMixin",
-    "AttackMixin"
+    "AttackMixin",
+    "ViewmodelMixin",
+    "FovMixin"
   ],
   "injectors": {
     "defaultRequire": 1

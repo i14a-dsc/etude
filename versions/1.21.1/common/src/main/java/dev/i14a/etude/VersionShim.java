@@ -441,4 +441,36 @@ public final class VersionShim {
                     net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(event, 1.0f)));
         }
     }
+
+    public static java.util.List<String> itemCountLines() {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.player == null) {
+            return java.util.List.of();
+        }
+        var inventory = minecraft.player.getInventory();
+        var held = minecraft.player.getMainHandItem();
+        java.util.List<String> lines = new java.util.ArrayList<>();
+        if (!held.isEmpty()) {
+            int count = 0;
+            for (int i = 0; i < inventory.getContainerSize(); i++) {
+                var stack = inventory.getItem(i);
+                if (net.minecraft.world.item.ItemStack.isSameItemSameComponents(stack, held)) {
+                    count += stack.getCount();
+                }
+            }
+            lines.add(held.getHoverName().getString() + ": " + count);
+        }
+        int totems = 0;
+        for (int i = 0; i < inventory.getContainerSize(); i++) {
+            var stack = inventory.getItem(i);
+            if (stack.is(net.minecraft.world.item.Items.TOTEM_OF_UNDYING)) {
+                totems += stack.getCount();
+            }
+        }
+        if (minecraft.player.getOffhandItem().is(net.minecraft.world.item.Items.TOTEM_OF_UNDYING)) {
+            totems += minecraft.player.getOffhandItem().getCount();
+        }
+        lines.add("Totem: " + totems);
+        return lines;
+    }
 }

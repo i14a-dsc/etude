@@ -86,6 +86,8 @@ public class EtudeConfig {
     public Module coords = new Module(true, Anchor.TOP_LEFT, 0, 42);
     public Module armor = new Module(true, Anchor.BOTTOM_RIGHT, 0, 0);
     public Module effects = new Module(true, Anchor.TOP_RIGHT, 0, 0);
+    public Module reachCombo = new Module(false, Anchor.TOP_LEFT, 0, 56);
+    public Module itemCounter = new Module(false, Anchor.BOTTOM_LEFT, 0, -70);
     public boolean showCps = true;
     public boolean showMouseButtons = true;
     public boolean showJump = true;
@@ -141,6 +143,16 @@ public class EtudeConfig {
     public int hitParticleCount = 8;
     public int hitColor = 0xFF4040;
     public HitSound hitSound = HitSound.NONE;
+    public boolean viewmodel = false;
+    public int viewmodelX = 0;
+    public int viewmodelY = 0;
+    public int viewmodelZ = 0;
+    public int viewmodelScale = 100;
+    public boolean oldAnimations = false;
+    public boolean fovModule = false;
+    public boolean sprintFov = true;
+    public int speedFovPercent = 100;
+    public int maxFov = 110;
     public boolean discordRpc = true;
     public boolean showServer = true;
     public boolean showUsername = true;
