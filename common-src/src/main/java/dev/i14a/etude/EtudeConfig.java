@@ -88,6 +88,7 @@ public class EtudeConfig {
     public Module effects = new Module(true, Anchor.TOP_RIGHT, 0, 0);
     public Module reachCombo = new Module(false, Anchor.TOP_LEFT, 0, 56);
     public Module itemCounter = new Module(false, Anchor.BOTTOM_LEFT, 0, -70);
+    public Module playTime = new Module(false, Anchor.TOP_LEFT, 0, 70);
     public boolean showCps = true;
     public boolean showMouseButtons = true;
     public boolean showJump = true;

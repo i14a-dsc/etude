@@ -8,6 +8,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 
 public final class EtudeHud {
+    private static final long SESSION_START = System.currentTimeMillis();
     private static final int KEY = 22;
     private static final int GAP = 2;
     private static final int SPACE_HEIGHT = 12;
@@ -242,6 +243,12 @@ public final class EtudeHud {
         }
         if (config.itemCounter.enabled) {
             renderLines(canvas, config, config.itemCounter, VersionShim.itemCountLines());
+        }
+        if (config.playTime.enabled) {
+            long seconds = (System.currentTimeMillis() - SESSION_START) / 1000;
+            String line = String.format("Play Time: %d:%02d:%02d",
+                    seconds / 3600, seconds / 60 % 60, seconds % 60);
+            renderLines(canvas, config, config.playTime, List.of(line));
         }
         if (config.armor.enabled) {
             renderArmor(canvas, config, minecraft);
