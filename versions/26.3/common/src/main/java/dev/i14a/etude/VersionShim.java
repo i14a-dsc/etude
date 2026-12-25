@@ -283,6 +283,11 @@ public final class VersionShim {
                     net.minecraft.resources.Identifier.fromNamespaceAndPath("etude", "logo"),
                     x, y, width, height);
         }
+        public void icon(int x, int y, int size) {
+            graphics.blitSprite(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED,
+                    net.minecraft.resources.Identifier.fromNamespaceAndPath("etude", "icon"),
+                    x, y, size, size);
+        }
         public void item(net.minecraft.world.item.ItemStack stack, int x, int y) {
             graphics.item(stack, x, y);
             graphics.itemDecorations(Minecraft.getInstance().font, stack, x, y);

@@ -286,6 +286,11 @@ public final class VersionShim {
                     net.minecraft.resources.Identifier.fromNamespaceAndPath("etude", "textures/gui/logo.png"),
                     x, y, 0.0f, 0.0f, width, height, 660, 160);
         }
+        public void icon(int x, int y, int size) {
+            graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED_PREMULTIPLIED_ALPHA,
+                    net.minecraft.resources.Identifier.fromNamespaceAndPath("etude", "textures/gui/icon.png"),
+                    x, y, 0.0f, 0.0f, size, size, 128, 128);
+        }
         public void item(net.minecraft.world.item.ItemStack stack, int x, int y) {
             graphics.renderItem(stack, x, y);
             graphics.renderItemDecorations(Minecraft.getInstance().font, stack, x, y);

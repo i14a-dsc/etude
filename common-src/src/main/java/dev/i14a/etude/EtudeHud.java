@@ -102,9 +102,7 @@ public final class EtudeHud {
         // app icon circle
         int iconX = x + 14;
         int iconY = y + 14;
-        roundedRect(canvas, iconX, iconY, 28, 28, 14, withAlpha(0x4A3A34, alpha));
-        canvas.text("E", iconX + (28 - canvas.textWidth("E")) / 2, iconY + 10,
-                withAlpha(0xFFB59D, alpha), false);
+        canvas.icon(iconX, iconY, 28);
         int textX = x + 54;
         canvas.text("Etude \u2022 now", textX, y + 12, withAlpha(0xCFC4BE, alpha), false);
         canvas.text("Etude is outdated!", textX, y + 25, withAlpha(0xFFFFFF, alpha), false);

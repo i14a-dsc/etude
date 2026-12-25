@@ -15,6 +15,8 @@ public interface Canvas {
 
     void logo(int x, int y, int width, int height);
 
+    void icon(int x, int y, int size);
+
     void item(net.minecraft.world.item.ItemStack stack, int x, int y);
 
     void push();
