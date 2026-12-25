@@ -60,7 +60,8 @@ public final class DiscordRpc {
                 + (state.isEmpty() ? "" : ",\"state\":\"" + escape(state) + "\"")
                 + ",\"timestamps\":{\"start\":" + START + "}"
                 + ",\"assets\":{\"large_image\":\"" + asset + "\",\"large_text\":\""
-                + escape(assetText) + "\"}}},\"nonce\":\"" + System.nanoTime() + "\"}";
+                + escape(assetText) + "\",\"small_image\":\"etude\",\"small_text\":\"Etude\"}}},\"nonce\":\""
+                + System.nanoTime() + "\"}";
     }
 
     private static String escape(String text) {
