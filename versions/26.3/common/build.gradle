@@ -1,0 +1,15 @@
+architectury {
+    common rootProject.enabled_platforms.split(",")
+}
+
+sourceSets {
+    main {
+        java.srcDirs = ["src/main/java", "../../../common-src/src/main/java"]
+        resources.srcDirs = ["src/main/resources", "../../../common-src/src/main/resources"]
+    }
+}
+
+dependencies {
+    implementation "dev.architectury:architectury:${rootProject.architectury_api_version}"
+    implementation "me.shedaniel.cloth:cloth-config-fabric:${rootProject.cloth_config_version}"
+}

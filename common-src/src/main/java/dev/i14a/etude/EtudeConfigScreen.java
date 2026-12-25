@@ -1,0 +1,107 @@
+package dev.i14a.etude;
+
+import java.util.function.Consumer;
+import me.shedaniel.clothconfig2.api.ConfigBuilder;
+import me.shedaniel.clothconfig2.api.ConfigCategory;
+import me.shedaniel.clothconfig2.api.ConfigEntryBuilder;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
+
+public final class EtudeConfigScreen {
+    private EtudeConfigScreen() {
+    }
+
+    public static Screen create(Screen parent) {
+        EtudeConfig config = EtudeConfig.get();
+        EtudeConfig defaults = new EtudeConfig();
+        ConfigBuilder builder = ConfigBuilder.create()
+                .setParentScreen(parent)
+                .setTitle(Component.translatable("etude.config.title"));
+        ConfigEntryBuilder entries = builder.entryBuilder();
+
+        ConfigCategory general = builder.getOrCreateCategory(Component.translatable("etude.config.category.general"));
+        general.addEntry(entries.startBooleanToggle(Component.translatable("etude.config.enabled"), config.enabled)
+                .setDefaultValue(defaults.enabled)
+                .setSaveConsumer(value -> config.enabled = value)
+                .build());
+        general.addEntry(entries.startBooleanToggle(Component.translatable("etude.config.check_updates"), config.checkUpdates)
+                .setDefaultValue(defaults.checkUpdates)
+                .setSaveConsumer(value -> config.checkUpdates = value)
+                .build());
+        general.addEntry(entries.startStrField(Component.translatable("etude.config.update_url"), config.updateUrl)
+                .setDefaultValue(defaults.updateUrl)
+                .setSaveConsumer(value -> config.updateUrl = value)
+                .build());
+
+        addModule(builder, entries, "keystrokes", config.keystrokes, defaults.keystrokes, category -> {
+            category.addEntry(entries.startBooleanToggle(Component.translatable("etude.config.show_cps"), config.showCps)
+                    .setDefaultValue(defaults.showCps)
+                    .setSaveConsumer(value -> config.showCps = value)
+                    .build());
+            category.addEntry(entries.startBooleanToggle(Component.translatable("etude.config.show_mouse_buttons"), config.showMouseButtons)
+                    .setDefaultValue(defaults.showMouseButtons)
+                    .setSaveConsumer(value -> config.showMouseButtons = value)
+                    .build());
+            category.addEntry(entries.startBooleanToggle(Component.translatable("etude.config.show_jump"), config.showJump)
+                    .setDefaultValue(defaults.showJump)
+                    .setSaveConsumer(value -> config.showJump = value)
+                    .build());
+        });
+        addModule(builder, entries, "fps", config.fps, defaults.fps, null);
+        addModule(builder, entries, "ping", config.ping, defaults.ping, null);
+        addModule(builder, entries, "coords", config.coords, defaults.coords, null);
+        addModule(builder, entries, "armor", config.armor, defaults.armor, null);
+        addModule(builder, entries, "effects", config.effects, defaults.effects, null);
+
+        ConfigCategory style = builder.getOrCreateCategory(Component.translatable("etude.config.category.style"));
+        style.addEntry(entries.startBooleanToggle(Component.translatable("etude.config.background"), config.background)
+                .setDefaultValue(defaults.background)
+                .setSaveConsumer(value -> config.background = value)
+                .build());
+        style.addEntry(entries.startIntSlider(Component.translatable("etude.config.background_opacity"), config.backgroundOpacity, 0, 100)
+                .setDefaultValue(defaults.backgroundOpacity)
+                .setSaveConsumer(value -> config.backgroundOpacity = value)
+                .build());
+        style.addEntry(entries.startColorField(Component.translatable("etude.config.text_color"), config.textColor)
+                .setDefaultValue(defaults.textColor)
+                .setSaveConsumer(value -> config.textColor = value & 0xFFFFFF)
+                .build());
+        style.addEntry(entries.startBooleanToggle(Component.translatable("etude.config.text_shadow"), config.textShadow)
+                .setDefaultValue(defaults.textShadow)
+                .setSaveConsumer(value -> config.textShadow = value)
+                .build());
+
+        builder.setSavingRunnable(config::save);
+        return builder.build();
+    }
+
+    private static void addModule(ConfigBuilder builder, ConfigEntryBuilder entries, String name,
+            EtudeConfig.Module module, EtudeConfig.Module defaults, Consumer<ConfigCategory> extra) {
+        ConfigCategory category = builder.getOrCreateCategory(
+                Component.translatable("etude.config.category." + name));
+        category.addEntry(entries.startBooleanToggle(Component.translatable("etude.config.enabled"), module.enabled)
+                .setDefaultValue(defaults.enabled)
+                .setSaveConsumer(value -> module.enabled = value)
+                .build());
+        category.addEntry(entries.startEnumSelector(Component.translatable("etude.config.anchor"), Anchor.class, module.anchor)
+                .setDefaultValue(defaults.anchor)
+                .setEnumNameProvider(value -> Component.translatable("etude.anchor." + value.name().toLowerCase()))
+                .setSaveConsumer(value -> module.anchor = value)
+                .build());
+        category.addEntry(entries.startIntSlider(Component.translatable("etude.config.offset_x"), module.offsetX, -500, 500)
+                .setDefaultValue(defaults.offsetX)
+                .setSaveConsumer(value -> module.offsetX = value)
+                .build());
+        category.addEntry(entries.startIntSlider(Component.translatable("etude.config.offset_y"), module.offsetY, -500, 500)
+                .setDefaultValue(defaults.offsetY)
+                .setSaveConsumer(value -> module.offsetY = value)
+                .build());
+        category.addEntry(entries.startIntSlider(Component.translatable("etude.config.scale"), module.scale, 50, 200)
+                .setDefaultValue(defaults.scale)
+                .setSaveConsumer(value -> module.scale = value)
+                .build());
+        if (extra != null) {
+            extra.accept(category);
+        }
+    }
+}

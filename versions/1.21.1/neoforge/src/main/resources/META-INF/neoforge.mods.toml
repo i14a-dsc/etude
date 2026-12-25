@@ -1,0 +1,38 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="MIT"
+
+[[mods]]
+modId="etude"
+version="${version}"
+displayName="Etude"
+description='''A clean HUD mod: keystrokes, FPS, ping, coordinates, armor and effects HUD modules.'''
+authors="i14a"
+
+[[dependencies.etude]]
+    modId="neoforge"
+    type="required"
+    versionRange="[21,)"
+    ordering="NONE"
+    side="CLIENT"
+
+[[dependencies.etude]]
+    modId="minecraft"
+    type="required"
+    versionRange="[1.21.1,1.22)"
+    ordering="NONE"
+    side="CLIENT"
+
+[[dependencies.etude]]
+    modId="architectury"
+    type="required"
+    versionRange="[0,)"
+    ordering="NONE"
+    side="CLIENT"
+
+[[dependencies.etude]]
+    modId="cloth_config"
+    type="required"
+    versionRange="[0,)"
+    ordering="NONE"
+    side="CLIENT"

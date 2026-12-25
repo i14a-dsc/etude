@@ -1,0 +1,173 @@
+package dev.i14a.etude;
+
+import com.mojang.blaze3d.platform.InputConstants;
+import dev.architectury.event.events.client.ClientGuiEvent;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.input.MouseButtonInfo;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.resources.Identifier;
+import org.lwjgl.glfw.GLFW;
+
+public final class VersionShim {
+    private static final KeyMapping.Category CATEGORY = KeyMapping.Category.register(
+            Identifier.fromNamespaceAndPath(EtudeMod.MOD_ID, "etude"));
+
+    private VersionShim() {
+    }
+
+    public static void registerHud(EtudeHud hud) {
+        ClientGuiEvent.RENDER_HUD.register((graphics, delta) -> hud.render(new GraphicsCanvas(graphics)));
+    }
+
+    public static KeyMapping createKeyMapping(String name) {
+        return new KeyMapping(name, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN,
+                CATEGORY);
+    }
+
+    public static Screen currentScreen() {
+        return Minecraft.getInstance().screen;
+    }
+
+    public static void setScreen(Screen screen) {
+        Minecraft.getInstance().setScreen(screen);
+    }
+
+    public static boolean hideGui() {
+        return Minecraft.getInstance().options.hideGui;
+    }
+
+    public static boolean isMouseButton(KeyMapping mapping, int button) {
+        return mapping.matchesMouse(new MouseButtonEvent(0, 0, new MouseButtonInfo(button, 0)));
+    }
+
+
+    public static int fps() {
+        return Minecraft.getInstance().getFps();
+    }
+
+    public static int ping() {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.player == null || minecraft.getConnection() == null) {
+            return -1;
+        }
+        var info = minecraft.getConnection().getPlayerInfo(minecraft.player.getUUID());
+        return info == null ? -1 : info.getLatency();
+    }
+
+    public static String coordsLine() {
+        var player = Minecraft.getInstance().player;
+        return String.format("XYZ: %d / %d / %d (%s)",
+                (int) Math.floor(player.getX()), (int) Math.floor(player.getY()),
+                (int) Math.floor(player.getZ()), player.getDirection().getName());
+    }
+
+    public static java.util.List<String> armorLines() {
+        var player = Minecraft.getInstance().player;
+        java.util.List<String> lines = new java.util.ArrayList<>();
+        for (net.minecraft.world.entity.EquipmentSlot slot : new net.minecraft.world.entity.EquipmentSlot[]{
+                net.minecraft.world.entity.EquipmentSlot.HEAD, net.minecraft.world.entity.EquipmentSlot.CHEST,
+                net.minecraft.world.entity.EquipmentSlot.LEGS, net.minecraft.world.entity.EquipmentSlot.FEET}) {
+            var stack = player.getItemBySlot(slot);
+            if (!stack.isEmpty()) {
+                String line = stack.getHoverName().getString();
+                if (stack.getMaxDamage() > 0) {
+                    line += " " + (stack.getMaxDamage() - stack.getDamageValue()) + "/" + stack.getMaxDamage();
+                }
+                lines.add(line);
+            }
+        }
+        return lines;
+    }
+
+    public static java.util.List<String> effectLines() {
+        var player = Minecraft.getInstance().player;
+        java.util.List<String> lines = new java.util.ArrayList<>();
+        for (var effect : player.getActiveEffects()) {
+            int seconds = effect.getDuration() / 20;
+            String line = effect.getEffect().value().getDisplayName().getString();
+            if (effect.getAmplifier() > 0) {
+                line += " " + (effect.getAmplifier() + 1);
+            }
+            line += String.format(" %d:%02d", seconds / 60, seconds % 60);
+            lines.add(line);
+        }
+        return lines;
+    }
+
+
+
+
+    public static boolean isTitleScreen() {
+        return currentScreen() instanceof net.minecraft.client.gui.screens.TitleScreen;
+    }
+
+    public static void showUpdateScreen(String version, String url) {
+        setScreen(new UpdateScreen(version, url, currentScreen()));
+    }
+
+    private static final class UpdateScreen extends Screen {
+        private final String version;
+        private final String url;
+        private final Screen parent;
+
+        UpdateScreen(String version, String url, Screen parent) {
+            super(net.minecraft.network.chat.Component.literal("Etude"));
+            this.version = version;
+            this.url = url;
+            this.parent = parent;
+        }
+
+        @Override
+        protected void init() {
+            int centerX = this.width / 2;
+            int y = this.height / 2;
+            addRenderableWidget(net.minecraft.client.gui.components.Button.builder(
+                    net.minecraft.network.chat.Component.literal("Download"), button -> {
+                        net.minecraft.util.Util.getPlatform().openUri(url);
+                        onClose();
+                    }).bounds(centerX - 155, y, 100, 20).build());
+            addRenderableWidget(net.minecraft.client.gui.components.Button.builder(
+                    net.minecraft.network.chat.Component.literal("Ignore this version"), button -> {
+                        EtudeConfig config = EtudeConfig.get();
+                        config.ignoredVersion = version;
+                        config.save();
+                        onClose();
+                    }).bounds(centerX - 50, y, 100, 20).build());
+            addRenderableWidget(net.minecraft.client.gui.components.Button.builder(
+                    net.minecraft.network.chat.Component.literal("Close"), button -> onClose())
+                    .bounds(centerX + 55, y, 100, 20).build());
+        }
+
+        @Override
+        public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+            renderBackground(graphics, mouseX, mouseY, partialTick);
+            graphics.drawCenteredString(this.font, "Etude " + version + " is available",
+                    this.width / 2, this.height / 2 - 40, 0xFFFFFF);
+            graphics.drawCenteredString(this.font, "Current version: " + EtudeMod.VERSION,
+                    this.width / 2, this.height / 2 - 26, 0xAAAAAA);
+            super.render(graphics, mouseX, mouseY, partialTick);
+        }
+
+        @Override
+        public void onClose() {
+            VersionShim.setScreen(parent);
+        }
+    }
+
+    private record GraphicsCanvas(GuiGraphics graphics) implements Canvas {
+        public int width() { return graphics.guiWidth(); }
+        public int height() { return graphics.guiHeight(); }
+        public void fill(int x, int y, int w, int h, int argb) { graphics.fill(x, y, x + w, y + h, argb); }
+        public void text(String text, int x, int y, int argb, boolean shadow) {
+            graphics.drawString(Minecraft.getInstance().font, text, x, y, argb, shadow);
+        }
+        public int textWidth(String text) { return Minecraft.getInstance().font.width(text); }
+        public void push() { graphics.pose().pushMatrix(); }
+        public void translate(float x, float y) { graphics.pose().translate(x, y); }
+        public void scale(float scale) { graphics.pose().scale(scale, scale); }
+        public void pop() { graphics.pose().popMatrix(); }
+    }
+}

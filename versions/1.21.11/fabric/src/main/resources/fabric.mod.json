@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "etude",
+  "version": "${version}",
+  "name": "Etude",
+  "description": "A clean HUD mod: keystrokes, FPS, ping, coordinates, armor and effects HUD modules.",
+  "authors": [
+    "i14a"
+  ],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "dev.i14a.etude.fabric.EtudeFabric"
+    ],
+    "modmenu": [
+      "dev.i14a.etude.fabric.EtudeModMenu"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "architectury": ">=0",
+    "cloth-config": ">=0",
+    "fabric-api": "*"
+  },
+  "suggests": {
+    "modmenu": "*"
+  }
+}
