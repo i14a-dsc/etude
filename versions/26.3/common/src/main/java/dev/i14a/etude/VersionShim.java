@@ -551,9 +551,12 @@ public final class VersionShim {
         return lines;
     }
 
-    private static net.minecraft.core.particles.SimpleParticleType hitParticleType;
+    private static java.util.function.Supplier<? extends net.minecraft.core.particles.SimpleParticleType> hitParticleSupplier;
 
     public static void registerHitParticle() {
+        if (hitParticleSupplier != null) {
+            return;
+        }
         var register = dev.architectury.registry.registries.DeferredRegister.create(
                 "etude", net.minecraft.core.registries.Registries.PARTICLE_TYPE);
         var supplier = register.register("hit",
@@ -561,10 +564,15 @@ public final class VersionShim {
         register.register();
         dev.architectury.registry.client.particle.ParticleProviderRegistry.register(
                 supplier, HitParticle.Provider::new);
-        hitParticleType = supplier.get();
+        hitParticleSupplier = supplier;
     }
 
     public static net.minecraft.core.particles.ParticleOptions customHitParticle() {
-        return hitParticleType;
+        try {
+            var type = hitParticleSupplier == null ? null : hitParticleSupplier.get();
+            return type == null ? net.minecraft.core.particles.ParticleTypes.CRIT : type;
+        } catch (RuntimeException e) {
+            return net.minecraft.core.particles.ParticleTypes.CRIT;
+        }
     }
 }
