@@ -345,7 +345,7 @@ public final class EtudeHud {
             } else {
                 int seconds = effect.getDuration() / 20;
                 if (seconds > 99 * 60) {
-                    times.add("+99m");
+                    times.add("99+m");
                 } else {
                     times.add(String.format("%d:%02d", seconds / 60, seconds % 60));
                 }
