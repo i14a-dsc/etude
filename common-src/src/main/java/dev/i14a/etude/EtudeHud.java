@@ -72,7 +72,6 @@ public final class EtudeHud {
         if (config.armor.enabled) {
             renderArmor(canvas, config, minecraft);
         }
-        renderLogo(canvas, config);
         if (config.effects.enabled) {
             renderLines(canvas, config, config.effects, VersionShim.effectLines());
         }
@@ -162,6 +161,8 @@ public final class EtudeHud {
         VersionShim.copyVisualComponents(stack, copy);
         return copy;
     }
+
+
 
     private void renderLines(Canvas canvas, EtudeConfig config, EtudeConfig.Module module, List<String> lines) {
         if (lines.isEmpty()) {
