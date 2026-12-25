@@ -30,6 +30,14 @@ public class EtudeConfig {
         BEDROCK, CUSTOM
     }
 
+    public enum TimeLock {
+        OFF, DAY, NOON, SUNSET, NIGHT, MIDNIGHT
+    }
+
+    public enum WeatherLock {
+        OFF, CLEAR, RAIN, THUNDER
+    }
+
     public enum UpdateChannel {
         AUTO, INDEV, BETA, RELEASE
     }
@@ -89,6 +97,17 @@ public class EtudeConfig {
     public boolean outlineRgb = false;
     public java.util.List<String> favorites = new java.util.ArrayList<>();
     public String lastModule = "";
+    public boolean clientEnvironment = false;
+    public TimeLock timeLock = TimeLock.DAY;
+    public WeatherLock weatherLock = WeatherLock.CLEAR;
+    public boolean customSky = false;
+    public int skyColor = 0x78A7FF;
+    public boolean fog = false;
+    public boolean noFog = true;
+    public boolean noFluidFog = false;
+    public boolean noOverlay = false;
+    public boolean noPumpkin = true;
+    public boolean noPortal = false;
     public boolean discordRpc = true;
     public boolean showServer = true;
     public boolean showUsername = true;

@@ -82,6 +82,22 @@ public final class EtudeGui {
                 new Setting.Slider("Overlay Opacity %", 0, 100,
                         () -> config.overlayOpacity, v -> config.overlayOpacity = v),
                 new Setting.Toggle("RGB", () -> config.outlineRgb, v -> config.outlineRgb = v))));
+        cards.add(new ModuleCard("Client Environment", "Visual",
+                () -> config.clientEnvironment, v -> config.clientEnvironment = v, List.of(
+                new Setting.Cycle("Time", () -> config.timeLock.name(), () -> {
+                    EtudeConfig.TimeLock[] values = EtudeConfig.TimeLock.values();
+                    config.timeLock = values[(config.timeLock.ordinal() + 1) % values.length];
+                }),
+                new Setting.Cycle("Weather", () -> config.weatherLock.name(), () -> {
+                    EtudeConfig.WeatherLock[] values = EtudeConfig.WeatherLock.values();
+                    config.weatherLock = values[(config.weatherLock.ordinal() + 1) % values.length];
+                }))));
+        cards.add(new ModuleCard("Fog", "Visual", () -> config.fog, v -> config.fog = v, List.of(
+                new Setting.Toggle("No Fog", () -> config.noFog, v -> config.noFog = v),
+                new Setting.Toggle("No Lava/Water Fog", () -> config.noFluidFog, v -> config.noFluidFog = v))));
+        cards.add(new ModuleCard("No Overlay", "Visual", () -> config.noOverlay, v -> config.noOverlay = v, List.of(
+                new Setting.Toggle("No Pumpkin", () -> config.noPumpkin, v -> config.noPumpkin = v),
+                new Setting.Toggle("No Portal Overlay", () -> config.noPortal, v -> config.noPortal = v))));
         cards.add(new ModuleCard("Discord RPC", "Other", () -> config.discordRpc, v -> config.discordRpc = v, List.of(
                 new Setting.Toggle("Show Server", () -> config.showServer, v -> config.showServer = v),
                 new Setting.Toggle("Show Username", () -> config.showUsername, v -> config.showUsername = v),

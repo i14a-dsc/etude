@@ -6,7 +6,9 @@
     "HudMixin",
     "MouseHandlerMixin",
     "ClientPacketListenerMixin",
-    "LevelOutlineMixin"
+    "LevelOutlineMixin",
+    "FogMixin",
+    "OverlayMixin"
   ],
   "injectors": {
     "defaultRequire": 1

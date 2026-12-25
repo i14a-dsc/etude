@@ -397,4 +397,39 @@ public final class VersionShim {
         float hue = (System.currentTimeMillis() % 4000) / 4000.0f;
         return java.awt.Color.HSBtoRGB(hue, 0.85f, 1.0f) & 0xFFFFFF;
     }
+
+    public static void applyEnvironment() {
+        EtudeConfig config = EtudeConfig.get();
+        Minecraft minecraft = Minecraft.getInstance();
+        if (!config.enabled || !config.clientEnvironment || minecraft.level == null) {
+            return;
+        }
+        long time = switch (config.timeLock) {
+            case DAY -> 1000L;
+            case NOON -> 6000L;
+            case SUNSET -> 12000L;
+            case NIGHT -> 14000L;
+            case MIDNIGHT -> 18000L;
+            case OFF -> -1L;
+        };
+        if (time >= 0) {
+            minecraft.level.setTimeFromServer(time);
+        }
+        switch (config.weatherLock) {
+            case CLEAR -> {
+                minecraft.level.setRainLevel(0.0f);
+                minecraft.level.setThunderLevel(0.0f);
+            }
+            case RAIN -> {
+                minecraft.level.setRainLevel(1.0f);
+                minecraft.level.setThunderLevel(0.0f);
+            }
+            case THUNDER -> {
+                minecraft.level.setRainLevel(1.0f);
+                minecraft.level.setThunderLevel(1.0f);
+            }
+            case OFF -> {
+            }
+        }
+    }
 }

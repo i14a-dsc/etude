@@ -9,7 +9,7 @@ import org.slf4j.LoggerFactory;
 
 public final class EtudeMod {
     public static final String MOD_ID = "etude";
-    public static final String VERSION = "0.1.15-indev";
+    public static final String VERSION = "0.1.16-indev";
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
     private static KeyMapping openConfigKey;
@@ -107,6 +107,7 @@ public final class EtudeMod {
             VersionShim.actionBar("Etude profile: " + name);
         }
         applyFullbright(minecraft);
+        VersionShim.applyEnvironment();
         if (++rpcTicks >= 100) {
             rpcTicks = 0;
             Thread thread = new Thread(DiscordRpc::update, "etude-discord-rpc");
