@@ -16,6 +16,8 @@ public final class DiscordRpc {
     private static final String CLIENT_ID = "1586012509205438616";
     private static final long START = System.currentTimeMillis() / 1000;
     private static SocketChannel channel;
+    private static java.io.OutputStream pipeOut;
+    private static java.io.InputStream pipeIn;
     private static String lastPayload = "";
     private static long lastAttempt;
 
@@ -29,11 +31,11 @@ public final class DiscordRpc {
             return;
         }
         String payload = payload(config);
-        if (channel != null && payload.equals(lastPayload)) {
+        if ((channel != null || pipeOut != null) && payload.equals(lastPayload)) {
             return;
         }
         try {
-            if (channel == null) {
+            if (channel == null && pipeOut == null) {
                 long now = System.currentTimeMillis();
                 if (now - lastAttempt < 15000) {
                     return;
@@ -99,6 +101,49 @@ public final class DiscordRpc {
     }
 
     private static void connect() throws IOException {
+        if (System.getProperty("os.name", "").toLowerCase().contains("win")) {
+            for (int i = 0; i < 10; i++) {
+                try {
+                    java.io.RandomAccessFile pipe = new java.io.RandomAccessFile(
+                            "\\\\.\\pipe\\discord-ipc-" + i, "rw");
+                    pipeOut = new java.io.OutputStream() {
+                        @Override
+                        public void write(int b) throws IOException {
+                            pipe.write(b);
+                        }
+
+                        @Override
+                        public void write(byte[] b, int off, int len) throws IOException {
+                            pipe.write(b, off, len);
+                        }
+
+                        @Override
+                        public void close() throws IOException {
+                            pipe.close();
+                        }
+                    };
+                    pipeIn = new java.io.InputStream() {
+                        @Override
+                        public int read() throws IOException {
+                            return pipe.read();
+                        }
+
+                        @Override
+                        public int read(byte[] b, int off, int len) throws IOException {
+                            return pipe.read(b, off, len);
+                        }
+                    };
+                    send(0, "{\"v\":1,\"client_id\":\"" + CLIENT_ID + "\"}");
+                    readFrame();
+                    lastPayload = "";
+                    return;
+                } catch (IOException e) {
+                    pipeOut = null;
+                    pipeIn = null;
+                }
+            }
+            throw new IOException("Discord IPC pipe not found");
+        }
         for (Path path : socketPaths()) {
             if (!Files.exists(path)) {
                 continue;
@@ -141,12 +186,28 @@ public final class DiscordRpc {
         byte[] data = json.getBytes(StandardCharsets.UTF_8);
         ByteBuffer buffer = ByteBuffer.allocate(8 + data.length).order(ByteOrder.LITTLE_ENDIAN);
         buffer.putInt(opcode).putInt(data.length).put(data).flip();
+        if (pipeOut != null) {
+            pipeOut.write(buffer.array());
+            pipeOut.flush();
+            return;
+        }
         while (buffer.hasRemaining()) {
             channel.write(buffer);
         }
     }
 
     private static void readFrame() throws IOException {
+        if (pipeIn != null) {
+            byte[] headerBytes = pipeIn.readNBytes(8);
+            if (headerBytes.length < 8) {
+                throw new IOException("Discord IPC closed");
+            }
+            int length = ByteBuffer.wrap(headerBytes).order(ByteOrder.LITTLE_ENDIAN).getInt(4);
+            if (pipeIn.readNBytes(length).length < length) {
+                throw new IOException("Discord IPC closed");
+            }
+            return;
+        }
         ByteBuffer header = ByteBuffer.allocate(8).order(ByteOrder.LITTLE_ENDIAN);
         while (header.hasRemaining()) {
             if (channel.read(header) < 0) {
