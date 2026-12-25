@@ -97,7 +97,19 @@ public final class EtudeGui {
                 new Setting.Toggle("No Lava/Water Fog", () -> config.noFluidFog, v -> config.noFluidFog = v))));
         cards.add(new ModuleCard("No Overlay", "Visual", () -> config.noOverlay, v -> config.noOverlay = v, List.of(
                 new Setting.Toggle("No Pumpkin", () -> config.noPumpkin, v -> config.noPumpkin = v),
-                new Setting.Toggle("No Portal Overlay", () -> config.noPortal, v -> config.noPortal = v))));
+                new Setting.Toggle("No Portal Overlay", () -> config.noPortal, v -> config.noPortal = v),
+                new Setting.Toggle("No Vignette", () -> config.noVignette, v -> config.noVignette = v))));
+        cards.add(new ModuleCard("Classic Hurtcam", "Visual",
+                () -> config.classicHurtcam, v -> config.classicHurtcam = v, List.of()));
+        cards.add(new ModuleCard("Motion Blur", "Visual", () -> config.motionBlur, v -> config.motionBlur = v,
+                List.of(new Setting.Slider("Strength %", 10, 90,
+                        () -> config.motionBlurStrength, v -> config.motionBlurStrength = v))));
+        cards.add(new ModuleCard("Saturation", "Visual", () -> config.saturation, v -> config.saturation = v,
+                List.of(new Setting.Slider("Amount %", 0, 200,
+                        () -> config.saturationAmount, v -> config.saturationAmount = v))));
+        cards.add(new ModuleCard("Fire Overlay", "Visual", () -> config.fireOverlay, v -> config.fireOverlay = v,
+                List.of(new Setting.Toggle("Low Fire", () -> config.lowFire, v -> config.lowFire = v),
+                        new Setting.Toggle("No Fire", () -> config.noFire, v -> config.noFire = v))));
         cards.add(new ModuleCard("Discord RPC", "Other", () -> config.discordRpc, v -> config.discordRpc = v, List.of(
                 new Setting.Toggle("Show Server", () -> config.showServer, v -> config.showServer = v),
                 new Setting.Toggle("Show Username", () -> config.showUsername, v -> config.showUsername = v),

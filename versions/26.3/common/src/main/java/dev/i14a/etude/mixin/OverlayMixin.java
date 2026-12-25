@@ -19,6 +19,15 @@ public abstract class OverlayMixin {
         }
     }
 
+    @Inject(method = "extractVignette", at = @At("HEAD"), cancellable = true, require = 0)
+    private void etude(net.minecraft.client.gui.GuiGraphicsExtractor graphics,
+                                  net.minecraft.world.entity.Entity entity, CallbackInfo ci) {
+        EtudeConfig config = EtudeConfig.get();
+        if (config.enabled && config.noOverlay && config.noVignette) {
+            ci.cancel();
+        }
+    }
+
     @Inject(method = "extractPortalOverlay", at = @At("HEAD"), cancellable = true, require = 0)
     private void etude$noPortal(net.minecraft.client.gui.GuiGraphicsExtractor graphics,
                                 float alpha, CallbackInfo ci) {

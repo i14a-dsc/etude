@@ -108,6 +108,15 @@ public class EtudeConfig {
     public boolean noOverlay = false;
     public boolean noPumpkin = true;
     public boolean noPortal = false;
+    public boolean noVignette = false;
+    public boolean classicHurtcam = false;
+    public boolean motionBlur = false;
+    public int motionBlurStrength = 70;
+    public boolean saturation = false;
+    public int saturationAmount = 150;
+    public boolean fireOverlay = false;
+    public boolean lowFire = true;
+    public boolean noFire = false;
     public boolean discordRpc = true;
     public boolean showServer = true;
     public boolean showUsername = true;

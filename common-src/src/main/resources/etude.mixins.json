@@ -8,7 +8,9 @@
     "ClientPacketListenerMixin",
     "LevelOutlineMixin",
     "FogMixin",
-    "OverlayMixin"
+    "OverlayMixin",
+    "VisualMixin",
+    "FireMixin"
   ],
   "injectors": {
     "defaultRequire": 1
