@@ -24,7 +24,7 @@ is also available (unbound by default). Config file: `config/etude.json`.
 
 ## Updates
 
-Etude checks `https://etude.pages.dev/version.json` on startup
+Etude checks `https://etude.i14a.workers.dev/version.json` on startup
 (configurable, can be disabled) and posts a clickable chat message when a
 newer version is available. Releases are on
 [GitHub](https://github.com/i14a-dsc/etude/releases).
