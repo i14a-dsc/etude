@@ -489,30 +489,75 @@ public final class VersionShim {
         if (minecraft.player == null) {
             return java.util.List.of();
         }
+        var config = dev.i14a.etude.EtudeConfig.get();
         var inventory = minecraft.player.getInventory();
-        var held = minecraft.player.getMainHandItem();
         java.util.List<String> lines = new java.util.ArrayList<>();
-        if (!held.isEmpty()) {
+        java.util.function.Predicate<net.minecraft.world.item.ItemStack> stew = stack ->
+                stack.is(net.minecraft.world.item.Items.MUSHROOM_STEW)
+                        || stack.is(net.minecraft.world.item.Items.BEETROOT_SOUP)
+                        || stack.is(net.minecraft.world.item.Items.RABBIT_STEW)
+                        || stack.is(net.minecraft.world.item.Items.SUSPICIOUS_STEW);
+        java.util.function.Predicate<net.minecraft.world.item.ItemStack> noDebuff = stack -> {
+            if (!stack.is(net.minecraft.world.item.Items.SPLASH_POTION)) {
+                return false;
+            }
+            var contents = stack.get(net.minecraft.core.component.DataComponents.POTION_CONTENTS);
+            if (contents == null) {
+                return false;
+            }
+            for (var effect : contents.getAllEffects()) {
+                if (effect.getEffect().equals(net.minecraft.world.effect.MobEffects.INSTANT_HEALTH)) {
+                    return true;
+                }
+            }
+            return false;
+        };
+        record Target(boolean enabled, String label,
+                      java.util.function.Predicate<net.minecraft.world.item.ItemStack> test) {
+        }
+        var held = minecraft.player.getMainHandItem();
+        java.util.List<Target> targets = new java.util.ArrayList<>();
+        if (config.countHand && !held.isEmpty()) {
+            targets.add(new Target(true, held.getHoverName().getString(),
+                    stack -> net.minecraft.world.item.ItemStack.isSameItemSameComponents(stack, held)));
+        }
+        targets.add(new Target(config.countTotem, "Totem",
+                stack -> stack.is(net.minecraft.world.item.Items.TOTEM_OF_UNDYING)));
+        targets.add(new Target(config.countStew, "Stew", stew));
+        targets.add(new Target(config.countNoDebuff, "NoDebuff", noDebuff));
+        targets.add(new Target(config.countPearl, "Pearl",
+                stack -> stack.is(net.minecraft.world.item.Items.ENDER_PEARL)));
+        targets.add(new Target(config.countGapple, "Gapple",
+                stack -> stack.is(net.minecraft.world.item.Items.GOLDEN_APPLE)
+                        || stack.is(net.minecraft.world.item.Items.ENCHANTED_GOLDEN_APPLE)));
+        targets.add(new Target(config.countCrystal, "Crystal",
+                stack -> stack.is(net.minecraft.world.item.Items.END_CRYSTAL)));
+        targets.add(new Target(config.countObsidian, "Obsidian",
+                stack -> stack.is(net.minecraft.world.item.Items.OBSIDIAN)
+                        || stack.is(net.minecraft.world.item.Items.CRYING_OBSIDIAN)));
+        targets.add(new Target(config.countArrow, "Arrow",
+                stack -> stack.is(net.minecraft.world.item.Items.ARROW)
+                        || stack.is(net.minecraft.world.item.Items.SPECTRAL_ARROW)
+                        || stack.is(net.minecraft.world.item.Items.TIPPED_ARROW)));
+        for (Target target : targets) {
+            if (!target.enabled()) {
+                continue;
+            }
             int count = 0;
             for (int i = 0; i < inventory.getContainerSize(); i++) {
                 var stack = inventory.getItem(i);
-                if (net.minecraft.world.item.ItemStack.isSameItemSameComponents(stack, held)) {
+                if (target.test().test(stack)) {
                     count += stack.getCount();
                 }
             }
-            lines.add(held.getHoverName().getString() + ": " + count);
-        }
-        int totems = 0;
-        for (int i = 0; i < inventory.getContainerSize(); i++) {
-            var stack = inventory.getItem(i);
-            if (stack.is(net.minecraft.world.item.Items.TOTEM_OF_UNDYING)) {
-                totems += stack.getCount();
+            var offhand = minecraft.player.getOffhandItem();
+            if (target.test().test(offhand)) {
+                count += offhand.getCount();
+            }
+            if (count > 0) {
+                lines.add(target.label() + ": " + count);
             }
         }
-        if (minecraft.player.getOffhandItem().is(net.minecraft.world.item.Items.TOTEM_OF_UNDYING)) {
-            totems += minecraft.player.getOffhandItem().getCount();
-        }
-        lines.add("Totem: " + totems);
         return lines;
     }
 

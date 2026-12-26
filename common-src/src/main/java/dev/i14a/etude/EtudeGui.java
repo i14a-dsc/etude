@@ -163,7 +163,16 @@ public final class EtudeGui {
                             config.hitSound = values[(config.hitSound.ordinal() + 1) % values.length];
                         }))));
         cards.add(moduleCard("Reach / Combo", "HUD", config.reachCombo, List.of()));
-        cards.add(moduleCard("Item Counter", "HUD", config.itemCounter, List.of()));
+        cards.add(moduleCard("Item Counter", "HUD", config.itemCounter, List.of(
+                new Setting.Toggle("Hand Item", () -> config.countHand, v -> config.countHand = v),
+                new Setting.Toggle("Totem", () -> config.countTotem, v -> config.countTotem = v),
+                new Setting.Toggle("Stew", () -> config.countStew, v -> config.countStew = v),
+                new Setting.Toggle("NoDebuff", () -> config.countNoDebuff, v -> config.countNoDebuff = v),
+                new Setting.Toggle("Ender Pearl", () -> config.countPearl, v -> config.countPearl = v),
+                new Setting.Toggle("Golden Apple", () -> config.countGapple, v -> config.countGapple = v),
+                new Setting.Toggle("End Crystal", () -> config.countCrystal, v -> config.countCrystal = v),
+                new Setting.Toggle("Obsidian", () -> config.countObsidian, v -> config.countObsidian = v),
+                new Setting.Toggle("Arrow", () -> config.countArrow, v -> config.countArrow = v))));
         cards.add(moduleCard("Play Time", "HUD", config.playTime, List.of()));
         cards.add(new ModuleCard("Elytra HUD", "HUD", () -> config.elytraHud, v -> config.elytraHud = v, List.of()));
         cards.add(new ModuleCard("Model Gap Fix", "Visual", () -> config.modelGapFix, v -> config.modelGapFix = v, List.of()));

@@ -91,6 +91,15 @@ public class EtudeConfig {
     public Module playTime = new Module(false, Anchor.TOP_LEFT, 0, 70);
     public boolean elytraHud = false;
     public boolean modelGapFix = true;
+    public boolean countHand = true;
+    public boolean countTotem = true;
+    public boolean countStew = false;
+    public boolean countNoDebuff = false;
+    public boolean countPearl = false;
+    public boolean countGapple = false;
+    public boolean countCrystal = false;
+    public boolean countObsidian = false;
+    public boolean countArrow = false;
     public boolean swingSpeed = false;
     public int swingSpeedPercent = 50;
     public boolean showCps = true;
