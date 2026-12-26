@@ -8,9 +8,28 @@ public interface Canvas {
     void fill(int x, int y, int w, int h, int argb);
 
     default void fillF(float x, float y, float w, float h, int argb) {
-        int x0 = Math.round(x);
-        int y0 = Math.round(y);
-        fill(x0, y0, Math.max(1, Math.round(x + w) - x0), Math.max(1, Math.round(y + h) - y0), argb);
+        int alpha = (argb >>> 24) & 0xFF;
+        int rgb = argb & 0xFFFFFF;
+        int x0 = (int) Math.floor(x);
+        int y0 = (int) Math.floor(y);
+        int x1 = (int) Math.ceil(x + w);
+        int y1 = (int) Math.ceil(y + h);
+        for (int px = x0; px < x1; px++) {
+            float coverX = Math.min(x + w, px + 1) - Math.max(x, px);
+            if (coverX <= 0) {
+                continue;
+            }
+            for (int py = y0; py < y1; py++) {
+                float coverY = Math.min(y + h, py + 1) - Math.max(y, py);
+                if (coverY <= 0) {
+                    continue;
+                }
+                int a = Math.round(alpha * coverX * coverY);
+                if (a > 0) {
+                    fill(px, py, 1, 1, (a << 24) | rgb);
+                }
+            }
+        }
     }
 
     void text(String text, int x, int y, int argb, boolean shadow);
