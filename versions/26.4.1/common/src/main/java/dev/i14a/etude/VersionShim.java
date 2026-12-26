@@ -564,10 +564,6 @@ public final class VersionShim {
         }
         var held = minecraft.player.getMainHandItem();
         java.util.List<Target> targets = new java.util.ArrayList<>();
-        if (config.countHand && !held.isEmpty()) {
-            targets.add(new Target(true, held.getHoverName().getString(),
-                    stack -> net.minecraft.world.item.ItemStack.isSameItemSameComponents(stack, held)));
-        }
         targets.add(new Target(config.countTotem, "Totem",
                 stack -> stack.is(net.minecraft.world.item.Items.TOTEM_OF_UNDYING)));
         targets.add(new Target(config.countStew, "Stew", stew));
@@ -590,6 +586,12 @@ public final class VersionShim {
                 stack -> stack.is(net.minecraft.world.item.Items.GLOWSTONE)));
         targets.add(new Target(config.countAnchor, "Anchor",
                 stack -> stack.is(net.minecraft.world.item.Items.RESPAWN_ANCHOR)));
+        boolean handCovered = targets.stream()
+                .anyMatch(target -> target.enabled() && !held.isEmpty() && target.test().test(held));
+        if (config.countHand && !held.isEmpty() && !handCovered) {
+            targets.add(0, new Target(true, held.getHoverName().getString(),
+                    stack -> net.minecraft.world.item.ItemStack.isSameItemSameComponents(stack, held)));
+        }
         for (Target target : targets) {
             if (!target.enabled()) {
                 continue;
