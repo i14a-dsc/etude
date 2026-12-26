@@ -192,7 +192,6 @@ public final class EtudeGui {
                     config.hitboxLook = values[(config.hitboxLook.ordinal() + 1) % values.length];
                 }),
                 new Setting.Color("Look Color", () -> config.hitboxLookColor, v -> config.hitboxLookColor = v),
-                new Setting.Toggle("Head Box", () -> config.hitboxHeadBox, v -> config.hitboxHeadBox = v),
                 new Setting.Toggle("Team Colors", () -> config.hitboxTeamColors, v -> config.hitboxTeamColors = v),
                 new Setting.Color("Enemy Color", () -> config.hitboxEnemyColor, v -> config.hitboxEnemyColor = v),
                 new Setting.Color("Ally Color", () -> config.hitboxAllyColor, v -> config.hitboxAllyColor = v),

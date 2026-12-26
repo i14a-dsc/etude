@@ -29,10 +29,7 @@ public abstract class HitboxMixin {
                 default -> config.hitboxColor;
             };
         }
-        var drawBox = config.hitboxHeadBox ? box : new net.minecraft.world.phys.AABB(
-                box.minX, box.minY, box.minZ,
-                box.maxX, Math.min(box.maxY, box.minY + entity.getEyeHeight()), box.maxZ);
-        net.minecraft.gizmos.Gizmos.cuboid(drawBox, net.minecraft.gizmos.GizmoStyle.stroke(
+        net.minecraft.gizmos.Gizmos.cuboid(box, net.minecraft.gizmos.GizmoStyle.stroke(
                 0xFF000000 | (boxColor & 0xFFFFFF)));
         if (config.hitboxEyeLine) {
             double eyeY = box.minY + entity.getEyeHeight() - 0.01;
