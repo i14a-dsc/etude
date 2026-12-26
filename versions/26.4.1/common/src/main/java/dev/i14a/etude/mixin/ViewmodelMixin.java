@@ -35,6 +35,10 @@ public abstract class ViewmodelMixin {
             float target = active ? 1.0f : 0.0f;
             float step = dt * 12.0f;
             oldAnimProgress += Math.max(-step, Math.min(step, target - oldAnimProgress));
+            if (active) {
+                state.mainHandHeight = 1.0f;
+                state.oldMainHandHeight = 1.0f;
+            }
             if (oldAnimProgress > 0.001f) {
                 pose.translate(0.0, -0.05 * oldAnimProgress, 0.0);
                 pose.mulPose(new org.joml.Matrix4f()
