@@ -320,12 +320,12 @@ public final class VersionShim {
         public void logo(int x, int y, int width, int height) {
             graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED_PREMULTIPLIED_ALPHA,
                     net.minecraft.resources.Identifier.fromNamespaceAndPath("etude", "textures/gui/logo.png"),
-                    x, y, 0.0f, 0.0f, width, height, 660, 160);
+                    x, y, width, height, 0, 0, 660, 160, 660, 160);
         }
         public void icon(int x, int y, int size) {
             graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED_PREMULTIPLIED_ALPHA,
                     net.minecraft.resources.Identifier.fromNamespaceAndPath("etude", "textures/gui/icon.png"),
-                    x, y, 0.0f, 0.0f, size, size, 128, 128);
+                    x, y, size, size, 0, 0, 128, 128, 128, 128);
         }
         public void toastBg(int x, int y, int width, int height) {
             graphics.blitSprite(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED,
