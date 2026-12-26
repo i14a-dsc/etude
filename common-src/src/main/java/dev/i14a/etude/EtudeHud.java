@@ -242,7 +242,7 @@ public final class EtudeHud {
             renderLines(canvas, config, config.reachCombo, List.of(CombatStats.line()));
         }
         if (config.itemCounter.enabled) {
-            renderLines(canvas, config, config.itemCounter, VersionShim.itemCountLines());
+            renderItemCounter(canvas, config);
         }
         if (config.playTime.enabled) {
             long seconds = (System.currentTimeMillis() - SESSION_START) / 1000;
@@ -401,6 +401,38 @@ public final class EtudeHud {
             String time = times.get(index);
             canvas.text(time, x + boxWidth - 3 - canvas.textWidth(time), boxHeight - 11,
                     (0xFF000000 | (config.textColor & 0xFFFFFF)), config.textShadow);
+        }
+        canvas.pop();
+    }
+
+    private void renderItemCounter(Canvas canvas, EtudeConfig config) {
+        var counts = VersionShim.itemCounts();
+        if (counts.isEmpty()) {
+            return;
+        }
+        int textWidth = 0;
+        for (var count : counts) {
+            textWidth = Math.max(textWidth, canvas.textWidth(Integer.toString(count.count())));
+        }
+        int width = 2 + 16 + 2 + textWidth + 2;
+        int height = counts.size() * 18 + 2;
+        int[] origin = origin(canvas, config.itemCounter, width, height);
+        canvas.push();
+        canvas.translate(origin[0], origin[1]);
+        canvas.scale(config.itemCounter.scale / 100.0f);
+        if (config.background) {
+            canvas.fill(0, 0, width, height, backgroundColor(config));
+        }
+        boolean right = config.itemCounter.anchor == Anchor.TOP_RIGHT
+                || config.itemCounter.anchor == Anchor.BOTTOM_RIGHT;
+        int textColor = 0xFF000000 | (config.textColor & 0xFFFFFF);
+        for (int i = 0; i < counts.size(); i++) {
+            int y = 2 + i * 18;
+            int iconX = right ? width - 2 - 16 : 2;
+            canvas.item(counts.get(i).stack(), iconX, y);
+            String text = Integer.toString(counts.get(i).count());
+            int textX = right ? width - 2 - 16 - 2 - canvas.textWidth(text) : 2 + 16 + 2;
+            canvas.text(text, textX, y + 4, textColor, config.textShadow);
         }
         canvas.pop();
     }

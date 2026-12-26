@@ -174,7 +174,9 @@ public final class EtudeGui {
                 new Setting.Toggle("Golden Apple", () -> config.countGapple, v -> config.countGapple = v),
                 new Setting.Toggle("End Crystal", () -> config.countCrystal, v -> config.countCrystal = v),
                 new Setting.Toggle("Obsidian", () -> config.countObsidian, v -> config.countObsidian = v),
-                new Setting.Toggle("Arrow", () -> config.countArrow, v -> config.countArrow = v))));
+                new Setting.Toggle("Arrow", () -> config.countArrow, v -> config.countArrow = v),
+                new Setting.Toggle("Glowstone", () -> config.countGlowstone, v -> config.countGlowstone = v),
+                new Setting.Toggle("Respawn Anchor", () -> config.countAnchor, v -> config.countAnchor = v))));
         cards.add(moduleCard("Play Time", "HUD", config.playTime, List.of()));
         cards.add(new ModuleCard("Elytra HUD", "HUD", () -> config.elytraHud, v -> config.elytraHud = v, List.of()));
         cards.add(new ModuleCard("Model Gap Fix", "Visual", () -> config.modelGapFix, v -> config.modelGapFix = v, List.of()));

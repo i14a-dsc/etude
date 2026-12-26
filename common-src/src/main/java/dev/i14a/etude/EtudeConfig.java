@@ -100,6 +100,8 @@ public class EtudeConfig {
     public boolean countCrystal = false;
     public boolean countObsidian = false;
     public boolean countArrow = false;
+    public boolean countGlowstone = false;
+    public boolean countAnchor = false;
     public enum HitboxLook { ARROW, OLD, NONE }
 
     public boolean customHitbox = false;

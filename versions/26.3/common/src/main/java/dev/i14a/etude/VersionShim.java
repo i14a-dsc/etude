@@ -519,14 +519,14 @@ public final class VersionShim {
         }
     }
 
-    public static java.util.List<String> itemCountLines() {
+    public static java.util.List<dev.i14a.etude.ItemCount> itemCounts() {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.player == null) {
             return java.util.List.of();
         }
         var config = dev.i14a.etude.EtudeConfig.get();
         var inventory = minecraft.player.getInventory();
-        java.util.List<String> lines = new java.util.ArrayList<>();
+        java.util.List<dev.i14a.etude.ItemCount> lines = new java.util.ArrayList<>();
         java.util.function.Predicate<net.minecraft.world.item.ItemStack> stew = stack ->
                 stack.is(net.minecraft.world.item.Items.MUSHROOM_STEW)
                         || stack.is(net.minecraft.world.item.Items.BEETROOT_SOUP)
@@ -574,23 +574,36 @@ public final class VersionShim {
                 stack -> stack.is(net.minecraft.world.item.Items.ARROW)
                         || stack.is(net.minecraft.world.item.Items.SPECTRAL_ARROW)
                         || stack.is(net.minecraft.world.item.Items.TIPPED_ARROW)));
+        targets.add(new Target(config.countGlowstone, "Glowstone",
+                stack -> stack.is(net.minecraft.world.item.Items.GLOWSTONE)));
+        targets.add(new Target(config.countAnchor, "Anchor",
+                stack -> stack.is(net.minecraft.world.item.Items.RESPAWN_ANCHOR)));
         for (Target target : targets) {
             if (!target.enabled()) {
                 continue;
             }
             int count = 0;
+            net.minecraft.world.item.ItemStack representative = null;
             for (int i = 0; i < inventory.getContainerSize(); i++) {
                 var stack = inventory.getItem(i);
                 if (target.test().test(stack)) {
                     count += stack.getCount();
+                    if (representative == null) {
+                        representative = stack;
+                    }
                 }
             }
             var offhand = minecraft.player.getOffhandItem();
             if (target.test().test(offhand)) {
                 count += offhand.getCount();
+                if (representative == null) {
+                    representative = offhand;
+                }
             }
-            if (count > 0) {
-                lines.add(target.label() + ": " + count);
+            if (count > 0 && representative != null) {
+                var icon = new net.minecraft.world.item.ItemStack(representative.getItem(), 1);
+                copyVisualComponents(representative, icon);
+                lines.add(new dev.i14a.etude.ItemCount(icon, count));
             }
         }
         return lines;
