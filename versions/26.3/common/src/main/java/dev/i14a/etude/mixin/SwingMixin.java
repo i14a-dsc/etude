@@ -16,4 +16,15 @@ public abstract class SwingMixin {
             cir.setReturnValue(Math.max(1, Math.round(cir.getReturnValue() * 100.0f / percent)));
         }
     }
+
+    @Inject(method = "getSwingAnimation", at = @At("HEAD"), cancellable = true, require = 0)
+    private void etude$oldAnimSwing(float partialTick, CallbackInfoReturnable<Float> cir) {
+        var config = dev.i14a.etude.EtudeConfig.get();
+        var minecraft = net.minecraft.client.Minecraft.getInstance();
+        if (config.enabled && config.oldAnimations && (Object) this == minecraft.player
+                && minecraft.options.keyAttack.isDown()
+                && minecraft.player.getMainHandItem().is(net.minecraft.tags.ItemTags.SWORDS)) {
+            cir.setReturnValue(0.0f);
+        }
+    }
 }
