@@ -135,6 +135,7 @@ public class EtudeConfig {
     public boolean noPumpkin = true;
     public boolean noPortal = false;
     public boolean noVignette = false;
+    public boolean noSpyglass = false;
     public boolean classicHurtcam = false;
     public boolean motionBlur = false;
     public int motionBlurStrength = 70;

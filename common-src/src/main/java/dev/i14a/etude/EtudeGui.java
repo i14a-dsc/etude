@@ -122,7 +122,8 @@ public final class EtudeGui {
         cards.add(new ModuleCard("No Overlay", "Visual", () -> config.noOverlay, v -> config.noOverlay = v, List.of(
                 new Setting.Toggle("No Pumpkin", () -> config.noPumpkin, v -> config.noPumpkin = v),
                 new Setting.Toggle("No Portal Overlay", () -> config.noPortal, v -> config.noPortal = v),
-                new Setting.Toggle("No Vignette", () -> config.noVignette, v -> config.noVignette = v))));
+                new Setting.Toggle("No Vignette", () -> config.noVignette, v -> config.noVignette = v),
+                new Setting.Toggle("No Spyglass", () -> config.noSpyglass, v -> config.noSpyglass = v))));
         cards.add(new ModuleCard("Classic Hurtcam", "Visual",
                 () -> config.classicHurtcam, v -> config.classicHurtcam = v, List.of()));
         cards.add(new ModuleCard("Motion Blur", "Visual", () -> config.motionBlur, v -> config.motionBlur = v,

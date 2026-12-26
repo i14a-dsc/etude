@@ -36,4 +36,13 @@ public abstract class OverlayMixin {
             ci.cancel();
         }
     }
+
+    @Inject(method = "extractSpyglassOverlay", at = @At("HEAD"), cancellable = true, require = 0)
+    private void etude$noSpyglass(net.minecraft.client.gui.GuiGraphicsExtractor graphics,
+                                  float scale, CallbackInfo ci) {
+        EtudeConfig config = EtudeConfig.get();
+        if (config.enabled && config.noOverlay && config.noSpyglass) {
+            ci.cancel();
+        }
+    }
 }
