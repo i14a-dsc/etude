@@ -11,6 +11,5 @@ public abstract class AttackMixin {
     private void etude$hit(net.minecraft.world.entity.player.Player player,
                            net.minecraft.world.entity.Entity target, CallbackInfo ci) {
         dev.i14a.etude.VersionShim.hitEffects(target);
-        dev.i14a.etude.CombatStats.onHit(player.distanceTo(target));
     }
 }

@@ -443,12 +443,20 @@ public final class VersionShim {
             pendingHit = living;
             pendingHealth = living.getHealth();
             pendingTicks = 10;
+            var eye = minecraft.player == null ? target.position()
+                    : minecraft.player.getEyePosition();
+            var box = target.getBoundingBox();
+            double dx = Math.max(box.minX - eye.x, Math.max(0, eye.x - box.maxX));
+            double dy = Math.max(box.minY - eye.y, Math.max(0, eye.y - box.maxY));
+            double dz = Math.max(box.minZ - eye.z, Math.max(0, eye.z - box.maxZ));
+            pendingReach = Math.sqrt(dx * dx + dy * dy + dz * dz);
         }
     }
 
     private static net.minecraft.world.entity.LivingEntity pendingHit;
     private static float pendingHealth;
     private static int pendingTicks;
+    private static double pendingReach;
 
     public static void tickHitWatch() {
         if (pendingHit == null) {
@@ -457,6 +465,7 @@ public final class VersionShim {
         EtudeConfig config = EtudeConfig.get();
         Minecraft minecraft = Minecraft.getInstance();
         if (pendingHit.getHealth() < pendingHealth || pendingHit.isDeadOrDying()) {
+            dev.i14a.etude.CombatStats.onHit(pendingReach);
             playHitSound(config, minecraft);
             pendingHit = null;
             return;
