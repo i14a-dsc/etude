@@ -60,6 +60,7 @@ public final class EtudeGui {
     private int settingsScroll;
     private int settingsMaxScroll;
     private String editText = "";
+    private String editingLabel;
     private Setting.Slider dragging;
     private int dragX;
     private int dragWidth;
@@ -176,6 +177,7 @@ public final class EtudeGui {
         cards.add(moduleCard("Play Time", "HUD", config.playTime, List.of()));
         cards.add(new ModuleCard("Elytra HUD", "HUD", () -> config.elytraHud, v -> config.elytraHud = v, List.of()));
         cards.add(new ModuleCard("Model Gap Fix", "Visual", () -> config.modelGapFix, v -> config.modelGapFix = v, List.of()));
+        cards.add(new ModuleCard("No Pause", "Gameplay", () -> config.noPause, v -> config.noPause = v, List.of()));
         cards.add(new ModuleCard("Swing Speed", "Visual", () -> config.swingSpeed, v -> config.swingSpeed = v, List.of(
                 new Setting.Slider("Speed %", 10, 200, () -> config.swingSpeedPercent, v -> config.swingSpeedPercent = v))));
         cards.add(new ModuleCard("Viewmodel", "Visual", () -> config.viewmodel, v -> config.viewmodel = v,
@@ -407,7 +409,7 @@ public final class EtudeGui {
             int sw = layout.panelW - 24;
             canvas.fill(sx, layout.gridY, sw, layout.panelH - 96, BG);
             canvas.text("General", sx + 10, layout.gridY + 8, TEXT, false);
-            renderSettings(canvas, generalSettings(config), sx, layout.gridY + 28, sw, layout.panelH - 124);
+            renderSettings(canvas, generalSettings(config), generalSettings(new EtudeConfig()), sx, layout.gridY + 28, sw, layout.panelH - 124);
             return;
         }
         int filterX = layout.panelX + 12;
@@ -463,7 +465,10 @@ public final class EtudeGui {
         if (current.name.equals("FOV")) {
             canvas.text("May interfere with Zoom mods", sx + 10, sy + 18, 0xFFFFD040, false);
         }
-        renderSettings(canvas, current.settings, sx, sy + 28, layout.settingsW, layout.panelH - 124);
+        renderSettings(canvas, current.settings,
+                cards(new EtudeConfig()).stream().filter(c -> c.name.equals(current.name))
+                        .findFirst().map(c -> c.settings).orElse(List.of()),
+                sx, sy + 28, layout.settingsW, layout.panelH - 124);
         String hint = "Right-click: toggle  *: favorite  Scroll: list";
         canvas.text(hint, layout.panelX + 12, layout.panelY + layout.panelH - 16, MUTED, false);
         if (picker != null) {
@@ -625,6 +630,7 @@ public final class EtudeGui {
             } catch (NumberFormatException ignored) {
             }
             editingFloat = null;
+            editingLabel = null;
             return;
         }
         try {
@@ -634,9 +640,57 @@ public final class EtudeGui {
         } catch (NumberFormatException ignored) {
         }
         editingSlider = null;
+        editingLabel = null;
     }
 
-    private void renderSettings(Canvas canvas, List<Setting> settings, int sx, int startY, int settingsW,
+    private static String settingLabel(Setting setting) {
+        if (setting instanceof Setting.Toggle s) return s.label;
+        if (setting instanceof Setting.Slider s) return s.label;
+        if (setting instanceof Setting.Cycle s) return s.label;
+        if (setting instanceof Setting.Color s) return s.label;
+        if (setting instanceof Setting.FloatSlider s) return s.label;
+        return "";
+    }
+
+    private static boolean settingChanged(Setting setting, Setting def) {
+        if (settingLabel(setting).equals("Profile")) {
+            return false;
+        }
+        if (setting instanceof Setting.Toggle s && def instanceof Setting.Toggle d) {
+            return s.get.getAsBoolean() != d.get.getAsBoolean();
+        }
+        if (setting instanceof Setting.Slider s && def instanceof Setting.Slider d) {
+            return s.get.getAsInt() != d.get.getAsInt();
+        }
+        if (setting instanceof Setting.Cycle s && def instanceof Setting.Cycle d) {
+            return !s.get.get().equals(d.get.get());
+        }
+        if (setting instanceof Setting.Color s && def instanceof Setting.Color d) {
+            return s.get.getAsInt() != d.get.getAsInt();
+        }
+        if (setting instanceof Setting.FloatSlider s && def instanceof Setting.FloatSlider d) {
+            return s.getTenths.getAsInt() != d.getTenths.getAsInt();
+        }
+        return false;
+    }
+
+    private static void resetSetting(Setting setting, Setting def) {
+        if (setting instanceof Setting.Toggle s && def instanceof Setting.Toggle d) {
+            s.set.accept(d.get.getAsBoolean());
+        } else if (setting instanceof Setting.Slider s && def instanceof Setting.Slider d) {
+            s.set.accept(d.get.getAsInt());
+        } else if (setting instanceof Setting.Cycle s && def instanceof Setting.Cycle d) {
+            for (int i = 0; i < 20 && !s.get.get().equals(d.get.get()); i++) {
+                s.next.run();
+            }
+        } else if (setting instanceof Setting.Color s && def instanceof Setting.Color d) {
+            s.set.accept(d.get.getAsInt());
+        } else if (setting instanceof Setting.FloatSlider s && def instanceof Setting.FloatSlider d) {
+            s.setTenths.accept(d.getTenths.getAsInt());
+        }
+    }
+
+    private void renderSettings(Canvas canvas, List<Setting> settings, List<Setting> defaults, int sx, int startY, int settingsW,
                                 int visibleH) {
         int totalH = 0;
         for (Setting setting : settings) {
@@ -645,37 +699,43 @@ public final class EtudeGui {
         settingsMaxScroll = Math.max(0, totalH - visibleH);
         settingsScroll = Math.min(settingsScroll, settingsMaxScroll);
         int rowY = startY - settingsScroll;
-        for (Setting setting : settings) {
+        for (int index = 0; index < settings.size(); index++) {
+            Setting setting = settings.get(index);
             int rowH = setting instanceof Setting.Slider || setting instanceof Setting.FloatSlider ? 26 : 20;
             if (rowY + rowH < startY || rowY > startY + visibleH) {
                 rowY += rowH;
                 continue;
             }
+            Setting def = index < defaults.size() ? defaults.get(index) : null;
+            boolean changed = def != null && settingChanged(setting, def);
+            int resetX = sx + settingsW - 16;
+            canvas.fill(resetX, rowY, 12, 12, changed ? PANEL_HOVER : BG);
+            canvas.text("R", resetX + 3, rowY + 2, changed ? TEXT : OFF, false);
             if (setting instanceof Setting.Toggle toggle) {
                 canvas.text(toggle.label, sx + 10, rowY + 2, MUTED, false);
-                int toggleX = sx + settingsW - 32;
+                int toggleX = sx + settingsW - 50;
                 canvas.fill(toggleX, rowY, 22, 12, toggle.get.getAsBoolean() ? ACCENT : OFF);
                 int knobX = toggle.get.getAsBoolean() ? toggleX + 12 : toggleX + 2;
                 canvas.fill(knobX, rowY + 2, 8, 8, toggle.get.getAsBoolean() ? BG : TEXT);
                 rowY += 20;
             } else if (setting instanceof Setting.Slider slider) {
-                String valueText = slider == editingSlider ? editText + "_" : Integer.toString(slider.get.getAsInt());
+                String valueText = slider.label.equals(editingLabel) ? editText + "_" : Integer.toString(slider.get.getAsInt());
                 canvas.text(slider.label + ": " + valueText, sx + 10, rowY,
-                        slider == editingSlider ? TEXT : MUTED, false);
+                        slider.label.equals(editingLabel) ? TEXT : MUTED, false);
                 int barX = sx + 10;
-                int barW = settingsW - 20;
+                int barW = settingsW - 38;
                 canvas.fill(barX, rowY + 12, barW, 3, OFF);
                 float fraction = (slider.get.getAsInt() - slider.min) / (float) (slider.max - slider.min);
                 canvas.fill(barX, rowY + 12, Math.round(barW * fraction), 3, ACCENT);
                 canvas.fill(barX + Math.round(barW * fraction) - 2, rowY + 10, 5, 7, TEXT);
                 rowY += 26;
             } else if (setting instanceof Setting.FloatSlider slider) {
-                String valueText = slider == editingFloat ? editText + "_"
+                String valueText = slider.label.equals(editingLabel) ? editText + "_"
                         : String.format("%.1f", slider.getTenths.getAsInt() / 10.0);
                 canvas.text(slider.label + ": " + valueText, sx + 10, rowY,
-                        slider == editingFloat ? TEXT : MUTED, false);
+                        slider.label.equals(editingLabel) ? TEXT : MUTED, false);
                 int barX = sx + 10;
-                int barW = settingsW - 20;
+                int barW = settingsW - 38;
                 canvas.fill(barX, rowY + 12, barW, 3, OFF);
                 float fraction = (slider.getTenths.getAsInt() - slider.minTenths)
                         / (float) (slider.maxTenths - slider.minTenths);
@@ -685,13 +745,13 @@ public final class EtudeGui {
             } else if (setting instanceof Setting.Cycle cycle) {
                 canvas.text(cycle.label, sx + 10, rowY + 2, MUTED, false);
                 String value = cycle.get.get();
-                canvas.text(value, sx + settingsW - 10 - canvas.textWidth(value), rowY + 2, TEXT, false);
+                canvas.text(value, sx + settingsW - 28 - canvas.textWidth(value), rowY + 2, TEXT, false);
                 rowY += 20;
             } else if (setting instanceof Setting.Color color) {
                 canvas.text(color.label, sx + 10, rowY + 2, MUTED, false);
                 String value = String.format("#%06X", color.get.getAsInt() & 0xFFFFFF);
-                canvas.fill(sx + settingsW - 24, rowY + 1, 14, 10, 0xFF000000 | (color.get.getAsInt() & 0xFFFFFF));
-                canvas.text(value, sx + settingsW - 28 - canvas.textWidth(value), rowY + 2, TEXT, false);
+                canvas.fill(sx + settingsW - 42, rowY + 1, 14, 10, 0xFF000000 | (color.get.getAsInt() & 0xFFFFFF));
+                canvas.text(value, sx + settingsW - 46 - canvas.textWidth(value), rowY + 2, TEXT, false);
                 rowY += 20;
             }
         }
@@ -752,7 +812,7 @@ public final class EtudeGui {
             return false;
         }
         if (tab == 1) {
-            return clickSettings(config, generalSettings(config), layout.gridX,
+            return clickSettings(config, generalSettings(config), generalSettings(new EtudeConfig()), layout.gridX,
                     layout.gridY + 28, layout.panelW - 24, mouseX, mouseY);
         }
         int filterX = layout.panelX + 12;
@@ -802,14 +862,25 @@ public final class EtudeGui {
         }
         ModuleCard current = cards.stream().filter(c -> c.name.equals(selectedName))
                 .findFirst().orElse(cards.get(0));
-        return clickSettings(config, current.settings, layout.settingsX,
-                layout.gridY + 28, layout.settingsW, mouseX, mouseY);
+        return clickSettings(config, current.settings,
+                cards(new EtudeConfig()).stream().filter(c -> c.name.equals(current.name))
+                        .findFirst().map(c -> c.settings).orElse(List.of()),
+                layout.settingsX, layout.gridY + 28, layout.settingsW, mouseX, mouseY);
     }
 
-    private boolean clickSettings(EtudeConfig config, List<Setting> settings, int sx, int startY,
+    private boolean clickSettings(EtudeConfig config, List<Setting> settings, List<Setting> defaults, int sx, int startY,
                                   int settingsW, double mouseX, double mouseY) {
         int rowY = startY - settingsScroll;
-        for (Setting setting : settings) {
+        for (int index = 0; index < settings.size(); index++) {
+            Setting setting = settings.get(index);
+            int rowH = setting instanceof Setting.Slider || setting instanceof Setting.FloatSlider ? 26 : 20;
+            Setting def = index < defaults.size() ? defaults.get(index) : null;
+            if (def != null && settingChanged(setting, def)
+                    && hover((int) mouseX, (int) mouseY, sx + settingsW - 16, rowY, 12, 12)) {
+                resetSetting(setting, def);
+                config.save();
+                return true;
+            }
             if (setting instanceof Setting.Toggle toggle) {
                 if (hover((int) mouseX, (int) mouseY, sx, rowY - 2, settingsW, 16)) {
                     toggle.set.accept(!toggle.get.getAsBoolean());
@@ -820,11 +891,12 @@ public final class EtudeGui {
             } else if (setting instanceof Setting.Slider slider) {
                 if (hover((int) mouseX, (int) mouseY, sx, rowY - 2, settingsW, 12)) {
                     editingSlider = slider;
+                    editingLabel = slider.label;
                     editText = Integer.toString(slider.get.getAsInt());
                     return true;
                 }
                 int barX = sx + 10;
-                int barW = settingsW - 20;
+                int barW = settingsW - 38;
                 if (hover((int) mouseX, (int) mouseY, barX, rowY + 6, barW, 14)) {
                     dragging = slider;
                     dragX = barX;
@@ -836,11 +908,12 @@ public final class EtudeGui {
             } else if (setting instanceof Setting.FloatSlider slider) {
                 if (hover((int) mouseX, (int) mouseY, sx, rowY - 2, settingsW, 12)) {
                     editingFloat = slider;
+                    editingLabel = slider.label;
                     editText = String.format("%.1f", slider.getTenths.getAsInt() / 10.0);
                     return true;
                 }
                 int barX = sx + 10;
-                int barW = settingsW - 20;
+                int barW = settingsW - 38;
                 if (hover((int) mouseX, (int) mouseY, barX, rowY + 6, barW, 14)) {
                     float fraction = Math.max(0.0f, Math.min(1.0f, (float) (mouseX - barX) / barW));
                     slider.setTenths.accept(slider.minTenths

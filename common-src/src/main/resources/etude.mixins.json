@@ -16,7 +16,8 @@
     "ViewmodelMixin",
     "FovMixin",
     "ModelGapMixin",
-    "SwingMixin"
+    "SwingMixin",
+    "NoPauseMixin"
   ],
   "injectors": {
     "defaultRequire": 1

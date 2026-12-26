@@ -100,6 +100,7 @@ public class EtudeConfig {
     public boolean countCrystal = false;
     public boolean countObsidian = false;
     public boolean countArrow = false;
+    public boolean noPause = false;
     public boolean swingSpeed = false;
     public int swingSpeedPercent = 50;
     public boolean showCps = true;
