@@ -100,6 +100,14 @@ public class EtudeConfig {
     public boolean countCrystal = false;
     public boolean countObsidian = false;
     public boolean countArrow = false;
+    public enum HitboxLook { ARROW, OLD, NONE }
+
+    public boolean customHitbox = false;
+    public int hitboxColor = 0xFFFFFF;
+    public boolean hitboxEyeLine = true;
+    public int hitboxEyeColor = 0xFF0000;
+    public HitboxLook hitboxLook = HitboxLook.ARROW;
+    public int hitboxLookColor = 0x0000FF;
     public boolean noPause = false;
     public boolean swingSpeed = false;
     public int swingSpeedPercent = 50;

@@ -178,6 +178,16 @@ public final class EtudeGui {
         cards.add(moduleCard("Play Time", "HUD", config.playTime, List.of()));
         cards.add(new ModuleCard("Elytra HUD", "HUD", () -> config.elytraHud, v -> config.elytraHud = v, List.of()));
         cards.add(new ModuleCard("Model Gap Fix", "Visual", () -> config.modelGapFix, v -> config.modelGapFix = v, List.of()));
+        cards.add(new ModuleCard("Custom Hitbox", "Visual",
+                () -> config.customHitbox, v -> config.customHitbox = v, List.of(
+                new Setting.Color("Box Color", () -> config.hitboxColor, v -> config.hitboxColor = v),
+                new Setting.Toggle("Eye Line", () -> config.hitboxEyeLine, v -> config.hitboxEyeLine = v),
+                new Setting.Color("Eye Color", () -> config.hitboxEyeColor, v -> config.hitboxEyeColor = v),
+                new Setting.Cycle("Look Line", () -> config.hitboxLook.name(), () -> {
+                    EtudeConfig.HitboxLook[] values = EtudeConfig.HitboxLook.values();
+                    config.hitboxLook = values[(config.hitboxLook.ordinal() + 1) % values.length];
+                }),
+                new Setting.Color("Look Color", () -> config.hitboxLookColor, v -> config.hitboxLookColor = v))));
         cards.add(new ModuleCard("No Pause", "Gameplay", () -> config.noPause, v -> config.noPause = v, List.of()));
         cards.add(new ModuleCard("Swing Speed", "Visual", () -> config.swingSpeed, v -> config.swingSpeed = v, List.of(
                 new Setting.Slider("Speed %", 10, 200, () -> config.swingSpeedPercent, v -> config.swingSpeedPercent = v))));
