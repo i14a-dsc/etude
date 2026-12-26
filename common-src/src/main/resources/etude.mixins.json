@@ -14,7 +14,8 @@
     "ParticleMixin",
     "AttackMixin",
     "ViewmodelMixin",
-    "FovMixin"
+    "FovMixin",
+    "ModelGapMixin"
   ],
   "injectors": {
     "defaultRequire": 1
