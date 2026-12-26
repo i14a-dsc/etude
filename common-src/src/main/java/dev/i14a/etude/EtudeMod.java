@@ -9,13 +9,15 @@ import org.slf4j.LoggerFactory;
 
 public final class EtudeMod {
     public static final String MOD_ID = "etude";
-    public static final String VERSION = "0.1.61-indev";
+    public static final String VERSION = "0.1.62-indev";
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
     private static KeyMapping openConfigKey;
     private static KeyMapping toggleKey;
     private static KeyMapping fullbrightKey;
     private static KeyMapping profileKey;
+    private static KeyMapping keyToggleKey;
+    private static long escDownSince;
     private static Double savedGamma;
 
     private EtudeMod() {
@@ -27,10 +29,12 @@ public final class EtudeMod {
         toggleKey = VersionShim.createKeyMapping("key.etude.toggle");
         fullbrightKey = VersionShim.createKeyMapping("key.etude.fullbright");
         profileKey = VersionShim.createKeyMapping("key.etude.cycle_profile");
+        keyToggleKey = VersionShim.createKeyMapping("key.etude.key_toggle");
         KeyMappingRegistry.register(openConfigKey);
         KeyMappingRegistry.register(toggleKey);
         KeyMappingRegistry.register(fullbrightKey);
         KeyMappingRegistry.register(profileKey);
+        KeyMappingRegistry.register(keyToggleKey);
         healKeyMappings();
         VersionShim.registerHitParticle();
         EtudeHud hud = new EtudeHud();
@@ -78,7 +82,7 @@ public final class EtudeMod {
 
     private static void healKeyMappings() {
         boolean healed = false;
-        for (KeyMapping mapping : new KeyMapping[]{openConfigKey, toggleKey, fullbrightKey, profileKey}) {
+        for (KeyMapping mapping : new KeyMapping[]{openConfigKey, toggleKey, fullbrightKey, profileKey, keyToggleKey}) {
             if (mapping != null && mapping.saveString().endsWith(".-1")) {
                 mapping.setKey(com.mojang.blaze3d.platform.InputConstants.UNKNOWN);
                 healed = true;
@@ -115,6 +119,14 @@ public final class EtudeMod {
             String name = EtudeConfig.cycleProfile();
             VersionShim.actionBar("Etude profile: " + name);
         }
+        while (keyToggleKey.consumeClick()) {
+            EtudeConfig config = EtudeConfig.get();
+            if (config.enabled && config.keyToggle) {
+                VersionShim.swapKeys(config.keyToggleA, config.keyToggleB);
+                VersionShim.actionBar("Etude key toggle: " + config.keyToggleA + " <-> " + config.keyToggleB);
+            }
+        }
+        tickEscHold(minecraft);
         applyFullbright(minecraft);
         VersionShim.tickHitWatch();
         VersionShim.applyEnvironment();
@@ -123,6 +135,28 @@ public final class EtudeMod {
             Thread thread = new Thread(DiscordRpc::update, "etude-discord-rpc");
             thread.setDaemon(true);
             thread.start();
+        }
+    }
+
+    private static void tickEscHold(Minecraft minecraft) {
+        EtudeConfig config = EtudeConfig.get();
+        if (!config.enabled || !config.noEscPause || VersionShim.currentScreen() != null
+                || !VersionShim.escDown()) {
+            escDownSince = 0;
+            EscHold.progress = 0;
+            return;
+        }
+        long now = System.currentTimeMillis();
+        if (escDownSince == 0) {
+            escDownSince = now;
+        }
+        EscHold.progress = Math.min(1.0f, (now - escDownSince) / (float) Math.max(1, config.escHoldMs));
+        if (EscHold.progress >= 1.0f) {
+            escDownSince = 0;
+            EscHold.progress = 0;
+            EscHold.bypass = true;
+            minecraft.pauseGame(false);
+            EscHold.bypass = false;
         }
     }
 

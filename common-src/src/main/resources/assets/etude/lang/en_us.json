@@ -61,5 +61,6 @@
   "etude.config.overlay_opacity": "Overlay Opacity %",
   "etude.config.outline_rgb": "Outline RGB",
   "etude.config.show_version": "Show Version",
-  "etude.config.show_loader": "Show Loader"
+  "etude.config.show_loader": "Show Loader",
+  "key.etude.key_toggle": "Key Toggle Swap"
 }

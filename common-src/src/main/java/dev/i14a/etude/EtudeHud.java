@@ -248,6 +248,15 @@ public final class EtudeHud {
         if (config.itemCounter.enabled) {
             renderItemCounter(canvas, config);
         }
+        if (EscHold.progress > 0) {
+            int w = 120;
+            int x = (canvas.width() - w) / 2;
+            int y = canvas.height() / 2 + 24;
+            canvas.fill(x, y, w, 6, 0xAA000000);
+            canvas.fill(x + 1, y + 1, Math.round((w - 2) * EscHold.progress), 4, 0xFFFFFFFF);
+            String label = "Hold ESC";
+            canvas.text(label, (canvas.width() - canvas.textWidth(label)) / 2, y - 12, 0xFFFFFFFF, true);
+        }
         if (config.playTime.enabled) {
             long seconds = (System.currentTimeMillis() - SESSION_START) / 1000;
             String line = String.format("Play Time: %d:%02d:%02d",

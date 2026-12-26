@@ -117,6 +117,11 @@ public class EtudeConfig {
     public int hitboxAllyColor = 0x40FF60;
     public int hitboxPlayerColor = 0x40C0FF;
     public boolean noPause = false;
+    public boolean noEscPause = false;
+    public int escHoldMs = 600;
+    public boolean keyToggle = false;
+    public String keyToggleA = "key.jump";
+    public String keyToggleB = "key.attack";
     public boolean swingSpeed = false;
     public int swingSpeedPercent = 50;
     public boolean showCps = true;

@@ -591,4 +591,30 @@ public final class VersionShim {
     public static void setPauseOnLostFocus(boolean value) {
         Minecraft.getInstance().options.pauseOnLostFocus = value;
     }
+
+    public static boolean escDown() {
+        return com.mojang.blaze3d.platform.InputConstants.isKeyDown(Minecraft.getInstance().getWindow().getWindow(), org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE);
+    }
+
+    public static void swapKeys(String nameA, String nameB) {
+        var options = Minecraft.getInstance().options;
+        net.minecraft.client.KeyMapping a = null;
+        net.minecraft.client.KeyMapping b = null;
+        for (var mapping : options.keyMappings) {
+            if (mapping.getName().equals(nameA)) {
+                a = mapping;
+            }
+            if (mapping.getName().equals(nameB)) {
+                b = mapping;
+            }
+        }
+        if (a == null || b == null || a == b) {
+            return;
+        }
+        var keyA = com.mojang.blaze3d.platform.InputConstants.getKey(a.saveString());
+        a.setKey(com.mojang.blaze3d.platform.InputConstants.getKey(b.saveString()));
+        b.setKey(keyA);
+        net.minecraft.client.KeyMapping.resetMapping();
+        options.save();
+    }
 }

@@ -10,7 +10,13 @@ public abstract class NoPauseMixin {
     @Inject(method = "pauseGame", at = @At("HEAD"), cancellable = true, require = 0)
     private void etude$noPause(boolean suppressPause, CallbackInfo ci) {
         var config = dev.i14a.etude.EtudeConfig.get();
-        if (config.enabled && config.noPause) {
+        if (!config.enabled || dev.i14a.etude.EscHold.bypass) {
+            return;
+        }
+        boolean active = net.minecraft.client.Minecraft.getInstance().isWindowActive();
+        if (!active && config.noPause) {
+            ci.cancel();
+        } else if (active && config.noEscPause) {
             ci.cancel();
         }
     }

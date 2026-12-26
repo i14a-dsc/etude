@@ -61,5 +61,6 @@
   "etude.config.overlay_opacity": "オーバーレイの不透明度 %",
   "etude.config.outline_rgb": "アウトライン RGB",
   "etude.config.show_version": "バージョンを表示",
-  "etude.config.show_loader": "ローダーを表示"
+  "etude.config.show_loader": "ローダーを表示",
+  "key.etude.key_toggle": "キー入れ替え"
 }
