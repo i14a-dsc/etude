@@ -9,7 +9,7 @@ import org.slf4j.LoggerFactory;
 
 public final class EtudeMod {
     public static final String MOD_ID = "etude";
-    public static final String VERSION = "0.1.51-indev";
+    public static final String VERSION = "0.1.52-indev";
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
     private static KeyMapping openConfigKey;
@@ -91,6 +91,12 @@ public final class EtudeMod {
 
     private static void tick(Minecraft minecraft) {
         healKeyMappings();
+        EtudeConfig tickConfig = EtudeConfig.get();
+        boolean noPause = !VersionShim.pauseOnLostFocus();
+        if (tickConfig.noPause != noPause) {
+            tickConfig.noPause = noPause;
+            tickConfig.save();
+        }
         VersionShim.registerHitParticle();
         while (openConfigKey.consumeClick()) {
             VersionShim.setScreen(VersionShim.openConfig(VersionShim.currentScreen()));

@@ -188,7 +188,7 @@ public final class EtudeGui {
                     config.hitboxLook = values[(config.hitboxLook.ordinal() + 1) % values.length];
                 }),
                 new Setting.Color("Look Color", () -> config.hitboxLookColor, v -> config.hitboxLookColor = v))));
-        cards.add(new ModuleCard("No Pause", "Gameplay", () -> config.noPause, v -> config.noPause = v, List.of()));
+        cards.add(new ModuleCard("No Pause", "Gameplay", () -> config.noPause, v -> { config.noPause = v; VersionShim.setPauseOnLostFocus(!v); }, List.of()));
         cards.add(new ModuleCard("Swing Speed", "Visual", () -> config.swingSpeed, v -> config.swingSpeed = v, List.of(
                 new Setting.Slider("Speed %", 10, 200, () -> config.swingSpeedPercent, v -> config.swingSpeedPercent = v))));
         cards.add(new ModuleCard("Viewmodel", "Visual", () -> config.viewmodel, v -> config.viewmodel = v,

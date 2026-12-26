@@ -620,4 +620,12 @@ public final class VersionShim {
             return net.minecraft.core.particles.ParticleTypes.CRIT;
         }
     }
+
+    public static boolean pauseOnLostFocus() {
+        return Minecraft.getInstance().options.pauseOnLostFocus;
+    }
+
+    public static void setPauseOnLostFocus(boolean value) {
+        Minecraft.getInstance().options.pauseOnLostFocus = value;
+    }
 }

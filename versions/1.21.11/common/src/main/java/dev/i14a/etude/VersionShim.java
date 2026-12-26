@@ -563,4 +563,12 @@ public final class VersionShim {
 
     public static void registerHitParticle() {
     }
+
+    public static boolean pauseOnLostFocus() {
+        return Minecraft.getInstance().options.pauseOnLostFocus;
+    }
+
+    public static void setPauseOnLostFocus(boolean value) {
+        Minecraft.getInstance().options.pauseOnLostFocus = value;
+    }
 }
