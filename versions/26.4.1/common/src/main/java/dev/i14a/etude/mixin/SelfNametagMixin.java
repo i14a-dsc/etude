@@ -6,7 +6,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-@Mixin(net.minecraft.client.renderer.entity.LivingEntityRenderer.class)
+@Mixin(net.minecraft.client.renderer.entity.player.AvatarRenderer.class)
 public abstract class SelfNametagMixin {
     @Inject(method = "shouldShowName(Lnet/minecraft/world/entity/Entity;D)Z",
             at = @At("HEAD"), cancellable = true, require = 0)
