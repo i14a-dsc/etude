@@ -71,6 +71,7 @@ public final class EtudeGuiScreen extends Screen {
     protected void init() {
         super.init();
         setInitialFocus(this);
+        net.minecraft.client.Minecraft.getInstance().onTextInputFocusChange(this, true);
     }
 
     @Override
@@ -84,6 +85,7 @@ public final class EtudeGuiScreen extends Screen {
 
     @Override
     public void onClose() {
+        net.minecraft.client.Minecraft.getInstance().onTextInputFocusChange(this, false);
         VersionShim.setScreen(parent);
     }
 }
