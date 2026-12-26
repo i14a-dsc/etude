@@ -240,7 +240,8 @@ public final class EtudeHud {
         }
         if (config.serverStats.enabled) {
             double tps = ServerStats.tps();
-            String line = tps < 0 ? "TPS: -  MSPT: -"
+            String line = tps == -2 ? "TPS: Paused  MSPT: -"
+                    : tps < 0 ? "TPS: -  MSPT: -"
                     : String.format("TPS: %.1f  MSPT: %.1f", tps, ServerStats.mspt());
             renderLines(canvas, config, config.serverStats, List.of(line));
         }
