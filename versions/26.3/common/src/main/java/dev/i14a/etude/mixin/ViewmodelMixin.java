@@ -8,6 +8,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(net.minecraft.client.renderer.FirstPersonHandsAndItemsRenderer.class)
 public abstract class ViewmodelMixin {
+    private static float oldAnimProgress;
+    private static long oldAnimLast;
     @Inject(method = "submitHandsWithItems", at = @At("HEAD"), require = 0)
     private void etude$viewmodel(float partialTick, com.mojang.blaze3d.vertex.PoseStack pose,
                                  net.minecraft.client.renderer.SubmitNodeCollector collector,
@@ -25,11 +27,21 @@ public abstract class ViewmodelMixin {
         }
         if (config.oldAnimations) {
             var minecraft = net.minecraft.client.Minecraft.getInstance();
-            if (minecraft.player != null && minecraft.options.keyAttack.isDown()
-                    && minecraft.player.getMainHandItem().is(net.minecraft.tags.ItemTags.SWORDS)) {
-                pose.translate(0.0, -0.05, 0.0);
-                pose.mulPose(new org.joml.Matrix4f().rotationX((float) Math.toRadians(-18.0)));
+            boolean active = minecraft.player != null && minecraft.options.keyAttack.isDown()
+                    && minecraft.player.getMainHandItem().is(net.minecraft.tags.ItemTags.SWORDS);
+            long now = System.nanoTime();
+            float dt = oldAnimLast == 0 ? 0.016f : Math.min(0.1f, (now - oldAnimLast) / 1.0e9f);
+            oldAnimLast = now;
+            float target = active ? 1.0f : 0.0f;
+            float step = dt * 12.0f;
+            oldAnimProgress += Math.max(-step, Math.min(step, target - oldAnimProgress));
+            if (oldAnimProgress > 0.001f) {
+                pose.translate(0.0, -0.05 * oldAnimProgress, 0.0);
+                pose.mulPose(new org.joml.Matrix4f()
+                        .rotationX((float) Math.toRadians(-18.0 * oldAnimProgress)));
             }
+        } else {
+            oldAnimProgress = 0.0f;
         }
     }
 }
