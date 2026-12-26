@@ -180,6 +180,8 @@ public final class EtudeGui {
         cards.add(moduleCard("Play Time", "HUD", config.playTime, List.of()));
         cards.add(new ModuleCard("Elytra HUD", "HUD", () -> config.elytraHud, v -> config.elytraHud = v, List.of()));
         cards.add(new ModuleCard("Model Gap Fix", "Visual", () -> config.modelGapFix, v -> config.modelGapFix = v, List.of()));
+        cards.add(new ModuleCard("Self Nametag", "Visual",
+                () -> config.selfNametag, v -> config.selfNametag = v, List.of()));
         cards.add(new ModuleCard("Custom Hitbox", "Visual",
                 () -> config.customHitbox, v -> config.customHitbox = v, List.of(
                 new Setting.Color("Box Color", () -> config.hitboxColor, v -> config.hitboxColor = v),

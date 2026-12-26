@@ -104,6 +104,7 @@ public class EtudeConfig {
     public boolean countAnchor = false;
     public enum HitboxLook { ARROW, OLD, NONE }
 
+    public boolean selfNametag = false;
     public boolean customHitbox = false;
     public int hitboxColor = 0xFFFFFF;
     public boolean hitboxEyeLine = true;

@@ -18,7 +18,8 @@
     "ModelGapMixin",
     "SwingMixin",
     "NoPauseMixin",
-    "HitboxMixin"
+    "HitboxMixin",
+    "SelfNametagMixin"
   ],
   "injectors": {
     "defaultRequire": 1
