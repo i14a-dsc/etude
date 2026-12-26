@@ -13,3 +13,11 @@ dependencies {
     implementation "dev.architectury:architectury:${rootProject.architectury_api_version}"
     implementation "me.shedaniel.cloth:cloth-config-fabric:${rootProject.cloth_config_version}"
 }
+
+tasks.named("processResources") {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
+
+tasks.withType(Jar).configureEach {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
