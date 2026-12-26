@@ -24,7 +24,7 @@ public interface Canvas {
                 if (coverY <= 0) {
                     continue;
                 }
-                int a = Math.round(alpha * coverX * coverY);
+                int a = Math.round(alpha * (float) Math.sqrt(coverX * coverY));
                 if (a > 0) {
                     fill(px, py, 1, 1, (a << 24) | rgb);
                 }

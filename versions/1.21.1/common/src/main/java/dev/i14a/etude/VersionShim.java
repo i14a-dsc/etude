@@ -110,6 +110,18 @@ public final class VersionShim {
                 ? EtudeConfigScreen.create(parent) : new EtudeGuiScreen(parent);
     }
 
+    public static int entityKind(net.minecraft.world.entity.Entity entity) {
+        var player = Minecraft.getInstance().player;
+        if (entity instanceof net.minecraft.world.entity.player.Player other) {
+            if (player != null && other != player && player.getTeam() != null
+                    && player.getTeam() == other.getTeam()) {
+                return 3;
+            }
+            return 4;
+        }
+        return entity instanceof net.minecraft.world.entity.monster.Enemy ? 2 : 1;
+    }
+
     public static int focusedEntityKind(EtudeConfig.CrosshairMode mode) {
         var minecraft = Minecraft.getInstance();
         var player = minecraft.player;
@@ -135,7 +147,7 @@ public final class VersionShim {
         if (entity == null) {
             return 0;
         }
-        return entity instanceof net.minecraft.world.entity.monster.Enemy ? 2 : 1;
+        return entityKind(entity);
     }
 
     public static float attackStrength() {

@@ -191,7 +191,12 @@ public final class EtudeGui {
                     EtudeConfig.HitboxLook[] values = EtudeConfig.HitboxLook.values();
                     config.hitboxLook = values[(config.hitboxLook.ordinal() + 1) % values.length];
                 }),
-                new Setting.Color("Look Color", () -> config.hitboxLookColor, v -> config.hitboxLookColor = v))));
+                new Setting.Color("Look Color", () -> config.hitboxLookColor, v -> config.hitboxLookColor = v),
+                new Setting.Toggle("Head Box", () -> config.hitboxHeadBox, v -> config.hitboxHeadBox = v),
+                new Setting.Toggle("Team Colors", () -> config.hitboxTeamColors, v -> config.hitboxTeamColors = v),
+                new Setting.Color("Enemy Color", () -> config.hitboxEnemyColor, v -> config.hitboxEnemyColor = v),
+                new Setting.Color("Ally Color", () -> config.hitboxAllyColor, v -> config.hitboxAllyColor = v),
+                new Setting.Color("Player Color", () -> config.hitboxPlayerColor, v -> config.hitboxPlayerColor = v))));
         cards.add(new ModuleCard("No Pause", "Gameplay", () -> config.noPause, v -> { config.noPause = v; VersionShim.setPauseOnLostFocus(!v); }, List.of()));
         cards.add(new ModuleCard("Swing Speed", "Visual", () -> config.swingSpeed, v -> config.swingSpeed = v, List.of(
                 new Setting.Slider("Speed %", 10, 200, () -> config.swingSpeedPercent, v -> config.swingSpeedPercent = v))));
@@ -229,7 +234,11 @@ public final class EtudeGui {
                 new Setting.Color("Color", () -> config.crosshairColor, v -> config.crosshairColor = v),
                 new Setting.Color("Enemy Color", () -> config.crosshairEnemyColor, v -> config.crosshairEnemyColor = v),
                 new Setting.Color("Neutral Color", () -> config.crosshairNeutralColor,
-                        v -> config.crosshairNeutralColor = v))));
+                        v -> config.crosshairNeutralColor = v),
+                new Setting.Color("Ally Color", () -> config.crosshairAllyColor,
+                        v -> config.crosshairAllyColor = v),
+                new Setting.Color("Player Color", () -> config.crosshairPlayerColor,
+                        v -> config.crosshairPlayerColor = v))));
         cards.add(new ModuleCard("Logo", "Visual", () -> config.logoStyle != EtudeConfig.LogoStyle.DISABLED,
                 v -> config.logoStyle = v ? EtudeConfig.LogoStyle.DEFAULT : EtudeConfig.LogoStyle.DISABLED,
                 List.of(new Setting.Cycle("Style", () -> config.logoStyle.name(), () -> {

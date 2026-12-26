@@ -19,8 +19,21 @@ public abstract class HitboxMixin {
         var pos = entity.getPosition(partialTick);
         var delta = pos.subtract(entity.position());
         var box = entity.getBoundingBox().move(delta);
-        net.minecraft.gizmos.Gizmos.cuboid(box, net.minecraft.gizmos.GizmoStyle.stroke(
-                0xFF000000 | (config.hitboxColor & 0xFFFFFF)));
+        int boxColor = config.hitboxColor;
+        if (config.hitboxTeamColors) {
+            int kind = dev.i14a.etude.VersionShim.entityKind(entity);
+            boxColor = switch (kind) {
+                case 2 -> config.hitboxEnemyColor;
+                case 3 -> config.hitboxAllyColor;
+                case 4 -> config.hitboxPlayerColor;
+                default -> config.hitboxColor;
+            };
+        }
+        var drawBox = config.hitboxHeadBox ? box : new net.minecraft.world.phys.AABB(
+                box.minX, box.minY, box.minZ,
+                box.maxX, Math.min(box.maxY, box.minY + entity.getEyeHeight()), box.maxZ);
+        net.minecraft.gizmos.Gizmos.cuboid(drawBox, net.minecraft.gizmos.GizmoStyle.stroke(
+                0xFF000000 | (boxColor & 0xFFFFFF)));
         if (config.hitboxEyeLine) {
             double eyeY = box.minY + entity.getEyeHeight() - 0.01;
             var eyeBox = new net.minecraft.world.phys.AABB(

@@ -40,6 +40,10 @@ public final class EtudeHud {
             int focus = VersionShim.focusedEntityKind(config.crosshairMode);
             if (focus == 2) {
                 color = 0xFF000000 | (config.crosshairEnemyColor & 0xFFFFFF);
+            } else if (focus == 3) {
+                color = 0xFF000000 | (config.crosshairAllyColor & 0xFFFFFF);
+            } else if (focus == 4) {
+                color = 0xFF000000 | (config.crosshairPlayerColor & 0xFFFFFF);
             } else if (focus == 1) {
                 color = 0xFF000000 | (config.crosshairNeutralColor & 0xFFFFFF);
             }

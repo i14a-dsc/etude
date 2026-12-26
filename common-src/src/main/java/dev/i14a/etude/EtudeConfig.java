@@ -111,6 +111,11 @@ public class EtudeConfig {
     public int hitboxEyeColor = 0xFF0000;
     public HitboxLook hitboxLook = HitboxLook.ARROW;
     public int hitboxLookColor = 0x0000FF;
+    public boolean hitboxHeadBox = true;
+    public boolean hitboxTeamColors = false;
+    public int hitboxEnemyColor = 0xFF4040;
+    public int hitboxAllyColor = 0x40FF60;
+    public int hitboxPlayerColor = 0x40C0FF;
     public boolean noPause = false;
     public boolean swingSpeed = false;
     public int swingSpeedPercent = 50;
@@ -195,6 +200,8 @@ public class EtudeConfig {
     public int crosshairColor = 0xFFFFFF;
     public int crosshairEnemyColor = 0xFF4040;
     public int crosshairNeutralColor = 0xFFD040;
+    public int crosshairAllyColor = 0x40FF60;
+    public int crosshairPlayerColor = 0x40C0FF;
     public GuiStyle guiStyle = GuiStyle.ETUDE;
     public LogoStyle logoStyle = LogoStyle.DEFAULT;
     public boolean checkUpdates = true;
