@@ -632,4 +632,10 @@ public final class VersionShim {
         return type == net.minecraft.client.CameraType.THIRD_PERSON_BACK ? 1
                 : type == net.minecraft.client.CameraType.THIRD_PERSON_FRONT ? 2 : 0;
     }
+
+    public static long singleplayerGameTime() {
+        var minecraft = Minecraft.getInstance();
+        return minecraft.hasSingleplayerServer() && minecraft.level != null
+                ? minecraft.level.getGameTime() : -1L;
+    }
 }

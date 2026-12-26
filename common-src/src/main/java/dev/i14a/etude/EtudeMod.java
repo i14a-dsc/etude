@@ -9,7 +9,7 @@ import org.slf4j.LoggerFactory;
 
 public final class EtudeMod {
     public static final String MOD_ID = "etude";
-    public static final String VERSION = "0.1.64-indev";
+    public static final String VERSION = "0.1.65-indev";
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
     private static KeyMapping openConfigKey;
@@ -129,6 +129,13 @@ public final class EtudeMod {
         tickEscHold(minecraft);
         applyFullbright(minecraft);
         VersionShim.tickHitWatch();
+        if (++statsTicks >= 20) {
+            statsTicks = 0;
+            long gameTime = VersionShim.singleplayerGameTime();
+            if (gameTime >= 0) {
+                ServerStats.onTimePacket(gameTime);
+            }
+        }
         VersionShim.applyEnvironment();
         if (++rpcTicks >= 100) {
             rpcTicks = 0;
@@ -161,4 +168,5 @@ public final class EtudeMod {
     }
 
     private static int rpcTicks;
+    private static int statsTicks;
 }
