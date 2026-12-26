@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class LevelOutlineMixin {
     @Inject(method = "renderHitOutline", at = @At("HEAD"), cancellable = true, require = 0)
     private void etude$outline(com.mojang.blaze3d.vertex.PoseStack pose,
-                               net.minecraft.client.renderer.MultiBufferSource buffers,
+                               com.mojang.blaze3d.vertex.VertexConsumer consumer,
                                net.minecraft.world.entity.Entity entity,
                                double camX, double camY, double camZ,
                                net.minecraft.core.BlockPos pos,
@@ -41,7 +41,7 @@ public abstract class LevelOutlineMixin {
                 ? java.util.List.of(new net.minecraft.world.phys.AABB(pos))
                 : shape.toAabbs().stream().map(box -> box.move(pos)).toList();
         if ((fill >>> 24) > 0) {
-            var fillConsumer = buffers.getBuffer(net.minecraft.client.renderer.RenderType.debugFilledBox());
+            var fillConsumer = minecraft.renderBuffers().bufferSource().getBuffer(net.minecraft.client.renderer.RenderType.debugFilledBox());
             for (var box : boxes) {
                 var b = box.inflate(0.002);
                 net.minecraft.client.renderer.LevelRenderer.addChainedFilledBoxVertices(pose, fillConsumer,
@@ -52,7 +52,7 @@ public abstract class LevelOutlineMixin {
             }
         }
         if ((stroke >>> 24) > 0) {
-            var lineConsumer = buffers.getBuffer(net.minecraft.client.renderer.RenderType.lines());
+            var lineConsumer = minecraft.renderBuffers().bufferSource().getBuffer(net.minecraft.client.renderer.RenderType.lines());
             for (var box : boxes) {
                 var b = box.inflate(0.002);
                 net.minecraft.client.renderer.LevelRenderer.renderLineBox(pose, lineConsumer,
