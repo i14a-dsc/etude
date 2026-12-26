@@ -15,7 +15,8 @@
     "AttackMixin",
     "ViewmodelMixin",
     "FovMixin",
-    "ModelGapMixin"
+    "ModelGapMixin",
+    "SwingMixin"
   ],
   "injectors": {
     "defaultRequire": 1

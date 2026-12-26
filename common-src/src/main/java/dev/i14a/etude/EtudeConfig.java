@@ -91,6 +91,8 @@ public class EtudeConfig {
     public Module playTime = new Module(false, Anchor.TOP_LEFT, 0, 70);
     public boolean elytraHud = false;
     public boolean modelGapFix = true;
+    public boolean swingSpeed = false;
+    public int swingSpeedPercent = 50;
     public boolean showCps = true;
     public boolean showMouseButtons = true;
     public boolean showJump = true;
