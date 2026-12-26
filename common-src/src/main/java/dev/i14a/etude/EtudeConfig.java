@@ -87,7 +87,7 @@ public class EtudeConfig {
     public Module armor = new Module(true, Anchor.BOTTOM_RIGHT, 0, 0);
     public Module effects = new Module(true, Anchor.TOP_RIGHT, 0, 0);
     public Module reachCombo = new Module(false, Anchor.TOP_LEFT, 0, 56);
-    public Module itemCounter = new Module(false, Anchor.BOTTOM_LEFT, 0, -70);
+    public Module itemCounter = new Module(false, Anchor.BOTTOM_LEFT, 0, -110);
     public Module playTime = new Module(false, Anchor.TOP_LEFT, 0, 70);
     public boolean elytraHud = false;
     public boolean modelGapFix = true;
