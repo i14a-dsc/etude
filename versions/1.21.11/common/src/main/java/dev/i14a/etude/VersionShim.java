@@ -558,13 +558,6 @@ public final class VersionShim {
                     }
                 }
             }
-            var offhand = minecraft.player.getOffhandItem();
-            if (target.test().test(offhand)) {
-                count += offhand.getCount();
-                if (representative == null) {
-                    representative = offhand;
-                }
-            }
             if (count > 0 && representative != null) {
                 var icon = new net.minecraft.world.item.ItemStack(representative.getItem(), 1);
                 copyVisualComponents(representative, icon);
