@@ -683,4 +683,10 @@ public final class VersionShim {
         net.minecraft.client.KeyMapping.resetMapping();
         options.save();
     }
+
+    public static int cameraType() {
+        var type = Minecraft.getInstance().options.getCameraType();
+        return type == net.minecraft.client.CameraType.THIRD_PERSON_BACK ? 1
+                : type == net.minecraft.client.CameraType.THIRD_PERSON_FRONT ? 2 : 0;
+    }
 }

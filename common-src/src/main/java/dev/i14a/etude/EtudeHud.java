@@ -29,6 +29,11 @@ public final class EtudeHud {
 
     public static void drawCrosshair(Canvas canvas) {
         EtudeConfig config = EtudeConfig.get();
+        int camera = VersionShim.cameraType();
+        if ((camera == 1 && !config.crosshairThirdPersonBack)
+                || (camera == 2 && !config.crosshairThirdPersonFront)) {
+            return;
+        }
         int centerX = canvas.width() / 2;
         int centerY = canvas.height() / 2;
         float size = config.crosshairSize;

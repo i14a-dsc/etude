@@ -237,7 +237,11 @@ public final class EtudeGui {
                 new Setting.Color("Ally Color", () -> config.crosshairAllyColor,
                         v -> config.crosshairAllyColor = v),
                 new Setting.Color("Player Color", () -> config.crosshairPlayerColor,
-                        v -> config.crosshairPlayerColor = v))));
+                        v -> config.crosshairPlayerColor = v),
+                new Setting.Toggle("Show Third Person Back", () -> config.crosshairThirdPersonBack,
+                        v -> config.crosshairThirdPersonBack = v),
+                new Setting.Toggle("Show Third Person Front", () -> config.crosshairThirdPersonFront,
+                        v -> config.crosshairThirdPersonFront = v))));
         cards.add(new ModuleCard("Logo", "Visual", () -> config.logoStyle != EtudeConfig.LogoStyle.DISABLED,
                 v -> config.logoStyle = v ? EtudeConfig.LogoStyle.DEFAULT : EtudeConfig.LogoStyle.DISABLED,
                 List.of(new Setting.Cycle("Style", () -> config.logoStyle.name(), () -> {

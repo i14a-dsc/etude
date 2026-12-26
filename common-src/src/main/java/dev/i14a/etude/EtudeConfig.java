@@ -207,6 +207,8 @@ public class EtudeConfig {
     public int crosshairNeutralColor = 0xFFD040;
     public int crosshairAllyColor = 0x40FF60;
     public int crosshairPlayerColor = 0x40C0FF;
+    public boolean crosshairThirdPersonBack = false;
+    public boolean crosshairThirdPersonFront = false;
     public GuiStyle guiStyle = GuiStyle.ETUDE;
     public LogoStyle logoStyle = LogoStyle.DEFAULT;
     public boolean checkUpdates = true;
