@@ -5,71 +5,139 @@ import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import org.lwjgl.openal.AL;
+import java.util.ArrayDeque;
+import java.util.Deque;
 import org.lwjgl.openal.AL10;
-import org.lwjgl.openal.ALC;
 import org.lwjgl.openal.ALC10;
 import org.lwjgl.system.MemoryUtil;
 
+/**
+ * Plays the user-supplied hit sound through Minecraft's own OpenAL context.
+ * Never opens a device/context of its own: doing so (alcMakeContextCurrent +
+ * destroy) corrupts Minecraft's sound engine and silences all game audio.
+ * Must be called from the client/render thread where MC's context is current.
+ */
 public final class CustomHitSound {
+    private static final int MAX_SOURCES = 8;
+    private static final Deque<Playing> PLAYING = new ArrayDeque<>();
+    private static Cached cached;
+
     private CustomHitSound() {
     }
 
+    private record Playing(int source, int buffer, long endsAtMillis) {
+    }
+
+    private record Cached(String key, byte[] data, int channels, int sampleRate) {
+    }
+
     public static void play() {
+        EtudeConfig config = EtudeConfig.get();
+        if (!config.enabled || !config.hitParticle
+                || config.hitSound != EtudeConfig.HitSound.CUSTOM) {
+            return;
+        }
+        if (ALC10.alcGetCurrentContext() == 0) {
+            return;
+        }
         Path dir = dev.architectury.platform.Platform.getConfigFolder().resolve("etude");
         for (String name : new String[]{"hit-sound.wav", "hit-sound.ogg"}) {
             Path file = dir.resolve(name);
             if (Files.exists(file)) {
-                Thread thread = new Thread(() -> playFile(file.toFile()), "etude-hit-sound");
-                thread.setDaemon(true);
-                thread.start();
+                playFile(file.toFile());
                 return;
             }
         }
     }
 
-    private record Pcm(ByteBuffer data, int channels, int sampleRate) {
+    /** Deletes finished sources. Call every client tick on the render thread. */
+    public static void tick() {
+        if (PLAYING.isEmpty()) {
+            return;
+        }
+        if (ALC10.alcGetCurrentContext() == 0) {
+            // Sound engine was torn down; ids are stale, just forget them.
+            PLAYING.clear();
+            return;
+        }
+        long now = System.currentTimeMillis();
+        PLAYING.removeIf(p -> {
+            boolean done = now >= p.endsAtMillis()
+                    || AL10.alGetSourcei(p.source(), AL10.AL_SOURCE_STATE) != AL10.AL_PLAYING;
+            if (done) {
+                delete(p);
+            }
+            return done;
+        });
+    }
+
+    private static void delete(Playing p) {
+        AL10.alSourceStop(p.source());
+        AL10.alDeleteSources(p.source());
+        AL10.alDeleteBuffers(p.buffer());
+        AL10.alGetError();
     }
 
     private static void playFile(File file) {
-        long device = 0;
-        long context = 0;
         try {
-            Pcm pcm = file.getName().endsWith(".ogg") ? decodeOgg(file) : decodeWav(file);
-            if (pcm == null) {
+            Cached pcm = decode(file);
+            if (pcm == null || pcm.data().length == 0) {
                 return;
             }
-            device = ALC10.alcOpenDevice((ByteBuffer) null);
-            if (device == 0) {
-                return;
+            tick();
+            while (PLAYING.size() >= MAX_SOURCES) {
+                delete(PLAYING.pollFirst());
             }
-            context = ALC10.alcCreateContext(device, (java.nio.IntBuffer) null);
-            ALC10.alcMakeContextCurrent(context);
-            AL.createCapabilities(ALC.createCapabilities(device));
+            AL10.alGetError();
             int buffer = AL10.alGenBuffers();
-            int format = pcm.channels() == 1 ? AL10.AL_FORMAT_MONO16 : AL10.AL_FORMAT_STEREO16;
-            AL10.alBufferData(buffer, format, pcm.data(), pcm.sampleRate());
-            int source = AL10.alGenSources();
-            AL10.alSourcei(source, AL10.AL_BUFFER, buffer);
-            AL10.alSourcePlay(source);
-            long millis = (long) pcm.data().remaining() / (pcm.channels() * 2) * 1000 / pcm.sampleRate();
-            Thread.sleep(millis + 200);
-            AL10.alDeleteSources(source);
-            AL10.alDeleteBuffers(buffer);
-            MemoryUtil.memFree(pcm.data());
-        } catch (Exception ignored) {
-        } finally {
-            if (context != 0) {
-                ALC10.alcMakeContextCurrent(0);
-                ALC10.alcDestroyContext(context);
+            if (buffer == 0 || AL10.alGetError() != AL10.AL_NO_ERROR) {
+                return;
             }
-            if (device != 0) {
-                ALC10.alcCloseDevice(device);
+            ByteBuffer data = MemoryUtil.memAlloc(pcm.data().length);
+            try {
+                data.put(pcm.data()).flip();
+                int format = pcm.channels() == 1 ? AL10.AL_FORMAT_MONO16 : AL10.AL_FORMAT_STEREO16;
+                AL10.alBufferData(buffer, format, data, pcm.sampleRate());
+            } finally {
+                MemoryUtil.memFree(data);
+            }
+            int source = AL10.alGenSources();
+            if (source == 0 || AL10.alGetError() != AL10.AL_NO_ERROR) {
+                AL10.alDeleteBuffers(buffer);
+                AL10.alGetError();
+                return;
+            }
+            AL10.alSourcei(source, AL10.AL_BUFFER, buffer);
+            AL10.alSourcef(source, AL10.AL_GAIN, 1.0f);
+            AL10.alSourcePlay(source);
+            if (AL10.alGetError() != AL10.AL_NO_ERROR) {
+                delete(new Playing(source, buffer, 0));
+                return;
+            }
+            long millis = (long) pcm.data().length / (pcm.channels() * 2) * 1000 / pcm.sampleRate();
+            PLAYING.addLast(new Playing(source, buffer, System.currentTimeMillis() + millis + 200));
+        } catch (Exception ignored) {
+            // Fail silently; never disturb Minecraft's sound engine.
+            try {
+                AL10.alGetError();
+            } catch (Exception ignored2) {
             }
         }
     }
 
-    private static Pcm decodeWav(File file) throws Exception {
+    private static Cached decode(File file) throws Exception {
+        String key = file.getAbsolutePath() + ":" + file.lastModified() + ":" + file.length();
+        if (cached != null && cached.key().equals(key)) {
+            return cached;
+        }
+        Cached decoded = file.getName().endsWith(".ogg") ? decodeOgg(file, key) : decodeWav(file, key);
+        if (decoded != null) {
+            cached = decoded;
+        }
+        return decoded;
+    }
+
+    private static Cached decodeWav(File file, String key) throws Exception {
         byte[] bytes = Files.readAllBytes(file.toPath());
         ByteBuffer buf = ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN);
         int channels = 2;
@@ -87,32 +155,33 @@ public final class CustomHitSound {
                 if (bits != 16) {
                     return null;
                 }
-                ByteBuffer data = MemoryUtil.memAlloc(size);
-                data.put(bytes, pos + 8, Math.min(size, bytes.length - pos - 8));
-                data.flip();
-                return new Pcm(data, channels, sampleRate);
+                int len = Math.min(size, bytes.length - pos - 8);
+                byte[] data = new byte[len];
+                System.arraycopy(bytes, pos + 8, data, 0, len);
+                return new Cached(key, data, channels, sampleRate);
             }
             pos += 8 + size + (size % 2);
         }
         return null;
     }
 
-    private static Pcm decodeOgg(File file) {
+    private static Cached decodeOgg(File file, String key) {
         org.lwjgl.system.MemoryStack stack = org.lwjgl.system.MemoryStack.stackPush();
-        java.nio.IntBuffer channels = stack.mallocInt(1);
-        java.nio.IntBuffer sampleRate = stack.mallocInt(1);
-        java.nio.ShortBuffer shorts = org.lwjgl.stb.STBVorbis.stb_vorbis_decode_filename(
-                file.getAbsolutePath(), channels, sampleRate);
-        if (shorts == null) {
+        try {
+            java.nio.IntBuffer channels = stack.mallocInt(1);
+            java.nio.IntBuffer sampleRate = stack.mallocInt(1);
+            java.nio.ShortBuffer shorts = org.lwjgl.stb.STBVorbis.stb_vorbis_decode_filename(
+                    file.getAbsolutePath(), channels, sampleRate);
+            if (shorts == null) {
+                return null;
+            }
+            byte[] data = new byte[shorts.remaining() * 2];
+            ByteBuffer.wrap(data).order(ByteOrder.LITTLE_ENDIAN).asShortBuffer().put(shorts);
+            Cached pcm = new Cached(key, data, channels.get(0), sampleRate.get(0));
+            MemoryUtil.memFree(shorts);
+            return pcm;
+        } finally {
             stack.close();
-            return null;
         }
-        ByteBuffer data = MemoryUtil.memAlloc(shorts.remaining() * 2);
-        data.order(ByteOrder.LITTLE_ENDIAN).asShortBuffer().put(shorts);
-        data.position(0);
-        Pcm pcm = new Pcm(data, channels.get(0), sampleRate.get(0));
-        MemoryUtil.memFree(shorts);
-        stack.close();
-        return pcm;
     }
 }

@@ -474,6 +474,7 @@ public final class VersionShim {
     private static double pendingReach;
 
     public static void tickHitWatch() {
+        dev.i14a.etude.CustomHitSound.tick();
         if (pendingHit == null) {
             return;
         }
@@ -491,6 +492,9 @@ public final class VersionShim {
     }
 
     private static void playHitSound(EtudeConfig config, Minecraft minecraft) {
+        if (!config.enabled || !config.hitParticle) {
+            return;
+        }
         if (config.hitSound == EtudeConfig.HitSound.CUSTOM) {
             dev.i14a.etude.CustomHitSound.play();
             return;
