@@ -314,8 +314,14 @@ public final class VersionShim {
         }
         public int textWidth(String text) { return Minecraft.getInstance().font.width(text); }
         public void effectIcon(String effectPath, int x, int y, int size) {
+            String ns = "minecraft";
+            int colon = effectPath.indexOf(':');
+            if (colon > 0) {
+                ns = effectPath.substring(0, colon);
+                effectPath = effectPath.substring(colon + 1);
+            }
             graphics.blitSprite(net.minecraft.client.gui.GuiPipeline.TEXTURED,
-                    net.minecraft.resources.Identifier.withDefaultNamespace("mob_effect/" + effectPath),
+                    net.minecraft.resources.Identifier.fromNamespaceAndPath(ns, "mob_effect/" + effectPath),
                     x, y, size, size);
         }
         public void logo(int x, int y, int width, int height) {

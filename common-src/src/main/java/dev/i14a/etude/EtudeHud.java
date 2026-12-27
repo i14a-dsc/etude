@@ -376,7 +376,7 @@ public final class EtudeHud {
         for (var effect : player.getActiveEffects()) {
             var key = net.minecraft.core.registries.BuiltInRegistries.MOB_EFFECT
                     .getKey(effect.getEffect().value());
-            icons.add(key == null ? "" : key.getPath());
+            icons.add(key == null ? "" : key.getNamespace() + ":" + key.getPath());
             strengths.add(Integer.toString(effect.getAmplifier() + 1));
             if (effect.getDuration() < 0 || effect.isInfiniteDuration()) {
                 times.add("\u221e");
