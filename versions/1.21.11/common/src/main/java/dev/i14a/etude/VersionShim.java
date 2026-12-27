@@ -592,8 +592,7 @@ public final class VersionShim {
                 }
             }
             if (count > 0 && representative != null) {
-                var icon = new net.minecraft.world.item.ItemStack(representative.getItem(), 1);
-                copyVisualComponents(representative, icon);
+                var icon = representative.copyWithCount(1);
                 lines.add(new dev.i14a.etude.ItemCount(icon, count));
             }
         }
