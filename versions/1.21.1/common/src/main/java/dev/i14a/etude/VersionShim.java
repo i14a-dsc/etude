@@ -311,8 +311,14 @@ public final class VersionShim {
                 ns = effectPath.substring(0, colon);
                 effectPath = effectPath.substring(colon + 1);
             }
-            graphics.blitSprite(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(ns, "mob_effect/" + effectPath),
-                    x, y, size, size);
+            var id = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(ns, effectPath);
+            var holder = net.minecraft.core.registries.BuiltInRegistries.MOB_EFFECT.getHolder(
+                    net.minecraft.resources.ResourceKey.create(
+                            net.minecraft.core.registries.Registries.MOB_EFFECT, id));
+            if (holder.isPresent()) {
+                var sprite = Minecraft.getInstance().getMobEffectTextures().get(holder.get());
+                graphics.blit(x, y, 0, size, size, sprite);
+            }
         }
         public void logo(int x, int y, int width, int height) {
             graphics.blit(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("etude", "textures/gui/logo.png"),
