@@ -61,6 +61,13 @@ public final class EtudeHud {
             canvas.fillF(centerX - offset - ow, centerY - gap - size - ow, thickness + ow * 2, size + ow * 2, outline);
             canvas.fillF(centerX - offset - ow, centerY + gap - ow, thickness + ow * 2, size + ow * 2, outline);
         }
+        if (config.crosshairCenterDot) {
+            float dot = Math.max(0.1f, config.crosshairCenterDotSize);
+            if (ow > 0) {
+                canvas.fillF(centerX - dot / 2 - ow, centerY - dot / 2 - ow, dot + ow * 2, dot + ow * 2, outline);
+            }
+            canvas.fillF(centerX - dot / 2, centerY - dot / 2, dot, dot, color);
+        }
         canvas.fillF(centerX - gap - size, centerY - offset, size, thickness, color);
         canvas.fillF(centerX + gap, centerY - offset, size, thickness, color);
         canvas.fillF(centerX - offset, centerY - gap - size, thickness, size, color);

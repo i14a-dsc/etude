@@ -224,6 +224,11 @@ public final class EtudeGui {
                         v -> config.crosshairThickness = v / 10.0f),
                 new Setting.FloatSlider("Outline", 0, 30, () -> Math.round(config.crosshairOutline * 10),
                         v -> config.crosshairOutline = v / 10.0f),
+                new Setting.Toggle("Center Dot", () -> config.crosshairCenterDot,
+                        v -> config.crosshairCenterDot = v),
+                new Setting.FloatSlider("Center Dot Size", 1, 50,
+                        () -> Math.round(config.crosshairCenterDotSize * 10),
+                        v -> config.crosshairCenterDotSize = v / 10.0f),
                 new Setting.Toggle("Focus Color", () -> config.crosshairFocusColor,
                         v -> config.crosshairFocusColor = v),
                 new Setting.Cycle("Mode", () -> config.crosshairMode.name(), () -> {

@@ -200,6 +200,8 @@ public class EtudeConfig {
     public float crosshairGap = 3;
     public float crosshairThickness = 1;
     public float crosshairOutline = 1;
+    public boolean crosshairCenterDot = false;
+    public float crosshairCenterDotSize = 1;
     public boolean crosshairFocusColor = true;
     public CrosshairMode crosshairMode = CrosshairMode.NORMAL;
     public int crosshairColor = 0xFFFFFF;

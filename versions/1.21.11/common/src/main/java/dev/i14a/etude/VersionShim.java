@@ -324,14 +324,14 @@ public final class VersionShim {
                     x, y, size, size);
         }
         public void logo(int x, int y, int width, int height) {
-            graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED_PREMULTIPLIED_ALPHA,
-                    net.minecraft.resources.Identifier.fromNamespaceAndPath("etude", "textures/gui/logo.png"),
-                    x, y, width, height, 0, 0, 660, 160, 660, 160);
+            graphics.blitSprite(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED,
+                    net.minecraft.resources.Identifier.fromNamespaceAndPath("etude", "logo"),
+                    x, y, width, height);
         }
         public void icon(int x, int y, int size) {
-            graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED_PREMULTIPLIED_ALPHA,
-                    net.minecraft.resources.Identifier.fromNamespaceAndPath("etude", "textures/gui/icon.png"),
-                    x, y, size, size, 0, 0, 128, 128, 128, 128);
+            graphics.blitSprite(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED,
+                    net.minecraft.resources.Identifier.fromNamespaceAndPath("etude", "icon"),
+                    x, y, size, size);
         }
         public void toastBg(int x, int y, int width, int height) {
             graphics.blitSprite(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED,

@@ -321,12 +321,12 @@ public final class VersionShim {
             }
         }
         public void logo(int x, int y, int width, int height) {
-            graphics.blit(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("etude", "textures/gui/logo.png"),
-                    x, y, width, height, 0.0f, 0.0f, 660, 160, 660, 160);
+            graphics.blitSprite(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("etude", "logo"),
+                    x, y, width, height);
         }
         public void icon(int x, int y, int size) {
-            graphics.blit(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("etude", "textures/gui/icon.png"),
-                    x, y, size, size, 0.0f, 0.0f, 128, 128, 128, 128);
+            graphics.blitSprite(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("etude", "icon"),
+                    x, y, size, size);
         }
         public void toastBg(int x, int y, int width, int height) {
             graphics.blitSprite(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("etude", "toast_bg"),
