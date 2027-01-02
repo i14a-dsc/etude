@@ -50,7 +50,7 @@ public class EtudeConfig {
         AUTO, INDEV, BETA, RELEASE
     }
 
-    public static final int CURRENT_CONFIG_VERSION = 2;
+    public static final int CURRENT_CONFIG_VERSION = 3;
     public static final String DEFAULT_UPDATE_URL = "https://etude.i14a.dev/version.json";
     public static final String LEGACY_UPDATE_URL = "https://etude.i14a.workers.dev/version.json";
 
@@ -362,6 +362,13 @@ public class EtudeConfig {
                 loaded.updateUrl = DEFAULT_UPDATE_URL;
             }
             loaded.configVersion = 2;
+        }
+        if (loaded.configVersion < 3) {
+            // v3: Discord RPC no longer shows the server by default, and
+            // existing configs are migrated to off once. Re-enabling it
+            // afterwards is respected (configVersion is then 3).
+            loaded.showServer = false;
+            loaded.configVersion = 3;
         }
     }
 
