@@ -9,7 +9,13 @@ import org.slf4j.LoggerFactory;
 
 public final class EtudeMod {
     public static final String MOD_ID = "etude";
-    public static final String VERSION = "0.1.75-indev";
+    // Read from the mod metadata (fabric.mod.json / neoforge.mods.toml,
+    // expanded from mod_version at build time) so this can never drift
+    // from the actual jar version again.
+    public static final String VERSION = dev.architectury.platform.Platform
+            .getOptionalMod(MOD_ID)
+            .map(dev.architectury.platform.Mod::getVersion)
+            .orElse("0.0.0");
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
     private static KeyMapping openConfigKey;
