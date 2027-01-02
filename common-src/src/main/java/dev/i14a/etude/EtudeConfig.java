@@ -50,6 +50,10 @@ public class EtudeConfig {
         AUTO, INDEV, BETA, RELEASE
     }
 
+    public static final int CURRENT_CONFIG_VERSION = 2;
+    public static final String DEFAULT_UPDATE_URL = "https://etude.i14a.dev/version.json";
+    public static final String LEGACY_UPDATE_URL = "https://etude.i14a.workers.dev/version.json";
+
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static EtudeConfig instance;
     private static String activeProfile = "Default";
@@ -214,7 +218,8 @@ public class EtudeConfig {
     public GuiStyle guiStyle = GuiStyle.ETUDE;
     public LogoStyle logoStyle = LogoStyle.DEFAULT;
     public boolean checkUpdates = true;
-    public String updateUrl = "https://etude.i14a.workers.dev/version.json";
+    public int configVersion = CURRENT_CONFIG_VERSION;
+    public String updateUrl = DEFAULT_UPDATE_URL;
     public UpdateChannel updateChannel = UpdateChannel.AUTO;
     public String ignoredVersion = "";
 
@@ -334,6 +339,7 @@ public class EtudeConfig {
         if (loaded.armor == null) loaded.armor = defaults.armor;
         if (loaded.effects == null) loaded.effects = defaults.effects;
         if (loaded.updateUrl == null) loaded.updateUrl = defaults.updateUrl;
+        migrate(loaded);
         if (loaded.logoStyle == null) loaded.logoStyle = defaults.logoStyle;
         if (loaded.guiStyle == null) loaded.guiStyle = defaults.guiStyle;
         if (loaded.crosshairMode == null) loaded.crosshairMode = defaults.crosshairMode;
@@ -345,6 +351,18 @@ public class EtudeConfig {
             if (module.scale <= 0) module.scale = 100;
         }
         return loaded;
+    }
+
+    private static void migrate(EtudeConfig loaded) {
+        if (loaded.configVersion < 2) {
+            // v2: the update server moved to etude.i14a.dev. Only configs
+            // still pointing at the old default are migrated; a URL the
+            // user set explicitly is respected.
+            if (LEGACY_UPDATE_URL.equals(loaded.updateUrl)) {
+                loaded.updateUrl = DEFAULT_UPDATE_URL;
+            }
+            loaded.configVersion = 2;
+        }
     }
 
     private static EtudeConfig loadLegacy() {

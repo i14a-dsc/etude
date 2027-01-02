@@ -33,7 +33,24 @@ public final class UpdateChecker {
                 ? (EtudeMod.VERSION.contains("-indev") ? "indev"
                         : EtudeMod.VERSION.contains("-beta") ? "beta" : "release")
                 : config.updateChannel.name().toLowerCase();
-        String requestUrl = config.updateUrl.replace("version.json", "version-" + channel + ".json");
+        java.util.List<String> urls = new java.util.ArrayList<>();
+        urls.add(config.updateUrl.replace("version.json", "version-" + channel + ".json"));
+        for (String fallback : FALLBACK_UPDATE_URLS) {
+            String url = fallback.replace("version.json", "version-" + channel + ".json");
+            if (!urls.contains(url)) {
+                urls.add(url);
+            }
+        }
+        check(client, urls, 0);
+    }
+
+    // Alternate update servers, tried in order when the main server
+    // answers 4xx/5xx (or cannot be reached at all).
+    private static final java.util.List<String> FALLBACK_UPDATE_URLS = java.util.List.of(
+            EtudeConfig.LEGACY_UPDATE_URL);
+
+    private static void check(HttpClient client, java.util.List<String> urls, int index) {
+        String requestUrl = urls.get(index);
         HttpRequest request = HttpRequest.newBuilder(URI.create(requestUrl))
                 .timeout(Duration.ofSeconds(10))
                 .header("User-Agent", "Etude/" + EtudeMod.VERSION)
@@ -42,7 +59,11 @@ public final class UpdateChecker {
         client.sendAsync(request, HttpResponse.BodyHandlers.ofString())
                 .thenAccept(response -> {
                     if (response.statusCode() != 200) {
-                        EtudeMod.LOGGER.warn("Etude update check failed: HTTP {}", response.statusCode());
+                        EtudeMod.LOGGER.warn("Etude update check failed: HTTP {} from {}",
+                                response.statusCode(), requestUrl);
+                        if (index + 1 < urls.size()) {
+                            check(client, urls, index + 1);
+                        }
                         return;
                     }
                     JsonObject json = new Gson().fromJson(response.body(), JsonObject.class);
@@ -56,7 +77,10 @@ public final class UpdateChecker {
                     }
                 })
                 .exceptionally(error -> {
-                    EtudeMod.LOGGER.warn("Etude update check failed", error);
+                    EtudeMod.LOGGER.warn("Etude update check failed for {}", requestUrl, error);
+                    if (index + 1 < urls.size()) {
+                        check(client, urls, index + 1);
+                    }
                     return null;
                 });
     }
