@@ -191,7 +191,7 @@ public class EtudeConfig {
     public int speedFovPercent = 100;
     public int maxFov = 110;
     public boolean discordRpc = true;
-    public boolean showServer = true;
+    public boolean showServer = false;
     public boolean showUsername = true;
     public boolean showVersion = true;
     public boolean showLoader = true;
